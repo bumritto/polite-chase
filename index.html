@@ -1,0 +1,715 @@
+<!doctype html>
+<html lang="en" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PoliteChase</title>
+<style>
+  :root {
+    --ground: #F6F7F9;
+    --card: #FFFFFF;
+    --fill: #F1F3F5;
+    --text: #111214;
+    --quiet: #666B73;
+    --faint: #9AA0A8;
+    --key: #111214;
+    --on-key: #FFFFFF;
+    --ok: #12805C;
+    --ok-bg: #E7F5EF;
+    --warn: #B25E09;
+    --warn-bg: #FDF2E4;
+    --bad: #C62828;
+    --bad-bg: #FDECEC;
+    --radius-card: 20px;
+    --radius-part: 12px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --ground: #101114;
+      --card: #1B1D22;
+      --fill: rgb(255 255 255 / .07);
+      --text: #F4F5F7;
+      --quiet: #B0B5BF;
+      --faint: #7E8490;
+      --key: #F4F5F7;
+      --on-key: #111214;
+      --ok: #5BD1A4;
+      --ok-bg: rgb(91 209 164 / .14);
+      --warn: #F2B366;
+      --warn-bg: rgb(242 179 102 / .14);
+      --bad: #F28B82;
+      --bad-bg: rgb(242 139 130 / .14);
+    }
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--ground);
+    color: var(--text);
+    font-family: Pretendard, -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+    font-variant-numeric: tabular-nums;
+    word-break: keep-all;
+    overflow-wrap: break-word;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .wrap {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 18px 16px calc(28px + env(safe-area-inset-bottom));
+  }
+  header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+  h1 {
+    margin: 0;
+    font-size: 24px;
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    line-height: 1.2;
+    text-wrap: balance;
+  }
+  .sub {
+    margin: 4px 0 0;
+    font-size: 13px;
+    color: var(--quiet);
+    line-height: 1.4;
+  }
+  .lang-btn {
+    appearance: none;
+    border: 0;
+    background: var(--card);
+    color: var(--text);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 0 14px;
+    min-height: 44px;
+    border-radius: 999px;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: transform 120ms ease-out;
+  }
+  .lang-btn:active { transform: scale(.97); }
+
+  .tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    background: var(--fill);
+    padding: 4px;
+    border-radius: 14px;
+    margin-bottom: 14px;
+  }
+  .tab {
+    appearance: none;
+    border: 0;
+    background: transparent;
+    color: var(--quiet);
+    font: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    min-height: 44px;
+    border-radius: 11px;
+    cursor: pointer;
+    transition: transform 120ms ease-out, background 140ms ease-out, color 140ms ease-out;
+  }
+  .tab.active {
+    background: var(--card);
+    color: var(--text);
+  }
+  .tab:active { transform: scale(.98); }
+
+  .grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+  @media (min-width: 780px) {
+    .grid {
+      grid-template-columns: minmax(300px, 370px) minmax(0, 1fr);
+      align-items: start;
+    }
+  }
+
+  .card {
+    background: var(--card);
+    border-radius: var(--radius-card);
+    padding: 18px;
+    min-width: 0;
+  }
+  .card-title {
+    margin: 0 0 14px;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+  .field-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .field {
+    margin-bottom: 12px;
+    min-width: 0;
+  }
+  .field:last-child { margin-bottom: 0; }
+  label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--quiet);
+    margin-bottom: 6px;
+  }
+  input[type="text"],
+  input[type="number"],
+  input[type="url"] {
+    width: 100%;
+    appearance: none;
+    border: 0;
+    outline: none;
+    background: var(--fill);
+    color: var(--text);
+    font: inherit;
+    font-size: 14px;
+    min-height: 44px;
+    padding: 10px 12px;
+    border-radius: var(--radius-part);
+    transition: box-shadow 120ms ease-out;
+  }
+  input:focus {
+    box-shadow: 0 0 0 2px var(--key);
+  }
+  input::placeholder { color: var(--faint); }
+
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .chip {
+    appearance: none;
+    border: 0;
+    background: var(--fill);
+    color: var(--text);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    min-height: 44px;
+    padding: 0 14px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: transform 120ms ease-out, background 140ms ease-out, color 140ms ease-out;
+  }
+  .chip.active {
+    background: var(--key);
+    color: var(--on-key);
+  }
+  .chip:active { transform: scale(.96); }
+
+  .stage-bar {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding-bottom: 2px;
+    margin-bottom: 14px;
+    -webkit-overflow-scrolling: touch;
+  }
+  .stage-bar::-webkit-scrollbar { display: none; }
+
+  .badge {
+    display: inline-block;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 999px;
+    margin-bottom: 10px;
+  }
+  .badge.ok { background: var(--ok-bg); color: var(--ok); }
+  .badge.warn { background: var(--warn-bg); color: var(--warn); }
+  .badge.bad { background: var(--bad-bg); color: var(--bad); }
+
+  .out-block {
+    background: var(--fill);
+    border-radius: var(--radius-part);
+    padding: 14px;
+    margin-bottom: 12px;
+  }
+  .out-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--quiet);
+    margin-bottom: 6px;
+  }
+  .subject-text,
+  .body-text {
+    user-select: text;
+    -webkit-user-select: text;
+  }
+  .subject-text {
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.45;
+  }
+  .body-text {
+    font-size: 14px;
+    line-height: 1.65;
+    white-space: pre-wrap;
+    color: var(--text);
+  }
+  .actions {
+    display: grid;
+    grid-template-columns: 1fr 1.4fr;
+    gap: 10px;
+  }
+  .btn {
+    appearance: none;
+    border: 0;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    min-height: 46px;
+    padding: 0 14px;
+    border-radius: var(--radius-part);
+    cursor: pointer;
+    transition: transform 120ms ease-out, opacity 120ms ease-out;
+  }
+  .btn:active { transform: scale(.97); }
+  .btn.secondary {
+    background: var(--fill);
+    color: var(--text);
+  }
+  .btn.primary {
+    background: var(--key);
+    color: var(--on-key);
+  }
+  .note {
+    margin: 14px 4px 0;
+    font-size: 12px;
+    color: var(--quiet);
+    line-height: 1.5;
+    text-align: center;
+  }
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>PoliteChase</h1>
+      <p class="sub" id="subtitle">Get paid without sounding like the annoying guy.</p>
+    </div>
+    <button class="lang-btn" id="langBtn" type="button">한글 안내</button>
+  </header>
+
+  <div class="tabs" role="tablist">
+    <button class="tab active" id="tabSeq" type="button" role="tab">Follow-up Sequence</button>
+    <button class="tab" id="tabExcuse" type="button" role="tab">Reply to Excuse</button>
+  </div>
+
+  <div class="grid">
+    <section class="card">
+      <h2 class="card-title" id="detailsTitle">Invoice Details</h2>
+      <div class="field-row">
+        <div class="field">
+          <label for="clientName" id="lblClient">Client Name</label>
+          <input id="clientName" type="text" value="Alex Rivera" placeholder="Alex Rivera">
+        </div>
+        <div class="field">
+          <label for="yourName" id="lblYou">Your Name</label>
+          <input id="yourName" type="text" value="Sam Park" placeholder="Sam Park">
+        </div>
+      </div>
+
+      <div class="field-row">
+        <div class="field">
+          <label for="invoiceNo" id="lblInv">Invoice #</label>
+          <input id="invoiceNo" type="text" value="INV-204" placeholder="INV-204">
+        </div>
+        <div class="field">
+          <label for="amount" id="lblAmt">Amount</label>
+          <input id="amount" type="text" value="$1,250" placeholder="$1,250">
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="project" id="lblProj">Project / Service</label>
+        <input id="project" type="text" value="Brand Landing Page" placeholder="Website Redesign">
+      </div>
+
+      <div class="field">
+        <label for="payLink" id="lblPay">Payment Link (optional)</label>
+        <input id="payLink" type="url" value="https://pay.example.com/inv-204" placeholder="https://...">
+      </div>
+
+      <div class="field" id="toneWrap">
+        <label id="lblTone">Tone</label>
+        <div class="chips" id="toneChips">
+          <button class="chip active" type="button" data-tone="friendly">Friendly</button>
+          <button class="chip" type="button" data-tone="neutral">Firm &amp; Polite</button>
+          <button class="chip" type="button" data-tone="final">Final Reminder</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div id="seqControls">
+        <h2 class="card-title" id="seqTitle">Pick Overdue Stage</h2>
+        <div class="stage-bar" id="stageChips">
+          <button class="chip" type="button" data-stage="3">Day 3</button>
+          <button class="chip active" type="button" data-stage="7">Day 7</button>
+          <button class="chip" type="button" data-stage="14">Day 14</button>
+          <button class="chip" type="button" data-stage="30">Day 30</button>
+        </div>
+      </div>
+
+      <div id="excuseControls" class="hidden">
+        <h2 class="card-title" id="excuseTitle">What did the client say?</h2>
+        <div class="stage-bar" id="excuseChips">
+          <button class="chip active" type="button" data-excuse="tight">Cash is tight</button>
+          <button class="chip" type="button" data-excuse="waiting">Waiting on my client</button>
+          <button class="chip" type="button" data-excuse="missed">Didn't see invoice</button>
+          <button class="chip" type="button" data-excuse="scope">Questioning scope</button>
+        </div>
+      </div>
+
+      <span class="badge ok" id="stageBadge">Gentle nudge · keeps relationship warm</span>
+
+      <div class="out-block">
+        <div class="out-label" id="lblSubject">Subject</div>
+        <div class="subject-text" id="outSubject"></div>
+      </div>
+
+      <div class="out-block">
+        <div class="out-label" id="lblBody">Email Body</div>
+        <div class="body-text" id="outBody"></div>
+      </div>
+
+      <div class="actions">
+        <button class="btn secondary" id="copySubBtn" type="button">Copy Subject</button>
+        <button class="btn primary" id="copyAllBtn" type="button">Copy Full Email</button>
+      </div>
+    </section>
+  </div>
+
+  <p class="note" id="disclaimer">
+    Drafting helper only — not legal or debt-collection advice. Review before sending. Always avoid threatening language.
+  </p>
+</div>
+
+<script>
+(function () {
+  const FIELDS = ['clientName', 'yourName', 'invoiceNo', 'amount', 'project', 'payLink'];
+  const KEY_PREFIX = 'politeChase_v1_';
+
+  const uiText = {
+    en: {
+      subtitle: 'Get paid without sounding like the annoying guy.',
+      langBtn: '한글 안내',
+      tabSeq: 'Follow-up Sequence',
+      tabExcuse: 'Reply to Excuse',
+      detailsTitle: 'Invoice Details',
+      lblClient: 'Client Name',
+      lblYou: 'Your Name',
+      lblInv: 'Invoice #',
+      lblAmt: 'Amount',
+      lblProj: 'Project / Service',
+      lblPay: 'Payment Link (optional)',
+      lblTone: 'Tone',
+      seqTitle: 'Pick Overdue Stage',
+      excuseTitle: 'What did the client say?',
+      lblSubject: 'Subject',
+      lblBody: 'Email Body',
+      copySub: 'Copy Subject',
+      copyAll: 'Copy Full Email',
+      copied: 'Copied!',
+      disclaimer: 'Drafting helper only — not legal or debt-collection advice. Review before sending. Always avoid threatening language.',
+      tones: { friendly: 'Friendly', neutral: 'Firm & Polite', final: 'Final Reminder' },
+      excuses: {
+        tight: 'Cash is tight',
+        waiting: 'Waiting on my client',
+        missed: "Didn't see invoice",
+        scope: 'Questioning scope'
+      }
+    },
+    ko: {
+      subtitle: '재촉하는 사람처럼 안 보이면서 정중하게 미수금 받는 영문 메일 생성기',
+      langBtn: 'English UI',
+      tabSeq: '연체 단계별 독촉',
+      tabExcuse: '고객 변명 답장',
+      detailsTitle: '청구서 정보',
+      lblClient: '고객 이름 (Client)',
+      lblYou: '보내는 사람 (Me)',
+      lblInv: '인보이스 번호',
+      lblAmt: '금액',
+      lblProj: '프로젝트 / 작업명',
+      lblPay: '결제 링크 (선택)',
+      lblTone: '말투 강도',
+      seqTitle: '연체 단계 선택',
+      excuseTitle: '고객이 뭐라고 답했나요?',
+      lblSubject: '제목 (영문)',
+      lblBody: '본문 (영문)',
+      copySub: '제목 복사',
+      copyAll: '제목+본문 복사',
+      copied: '복사됨!',
+      disclaimer: '초안 작성 보조 도구이며 법률·채권추심 자문이 아닙니다. 발송 전 반드시 확인하세요. (협박·소송 문구는 자동 제외됨)',
+      tones: { friendly: '부드럽게', neutral: '정중+단호', final: '최종 확인' },
+      excuses: {
+        tight: '자금이 부족해요',
+        waiting: '내 고객 입금 대기 중',
+        missed: '청구서 못 봤어요',
+        scope: '작업 범위 문의'
+      }
+    }
+  };
+
+  let state = {
+    mode: sessionStorage.getItem('pc_mode') || 'seq',
+    lang: sessionStorage.getItem('pc_lang') || 'en',
+    tone: localStorage.getItem(KEY_PREFIX + 'tone') || 'friendly',
+    stage: localStorage.getItem(KEY_PREFIX + 'stage') || '7',
+    excuse: localStorage.getItem(KEY_PREFIX + 'excuse') || 'tight'
+  };
+
+  FIELDS.forEach(id => {
+    const saved = localStorage.getItem(KEY_PREFIX + id);
+    if (saved !== null) {
+      document.getElementById(id).value = saved;
+    }
+  });
+
+  function v(id, fallback) {
+    const val = document.getElementById(id).value.trim();
+    return val || fallback;
+  }
+
+  function buildEmail() {
+    const client = v('clientName', 'there');
+    const first = client.split(' ')[0];
+    const you = v('yourName', 'Your Name');
+    const inv = v('invoiceNo', 'INV-001');
+    const amt = v('amount', '$0');
+    const proj = v('project', 'our recent project');
+    const linkRaw = document.getElementById('payLink').value.trim();
+    const linkLine = linkRaw ? `\n\nPayment link: ${linkRaw}` : '';
+
+    if (state.mode === 'excuse') {
+      const map = {
+        tight: {
+          badge: ['warn', state.lang === 'ko' ? '분할납부 제안 · 관계 유지' : 'Offers a payment plan · stays calm'],
+          subject: `Re: Invoice ${inv} (${amt}) — flexible payment option`,
+          body: `Hi ${first},\n\nThanks for being upfront with me — I completely understand cash flow can get bumpy.\n\nTo make this easier on your end, we could split ${amt} for ${proj} into two scheduled payments (50% this week and 50% in 14 days). Would that work for you?${linkLine}\n\nLet me know what dates look realistic and I'll confirm right away.\n\nBest,\n${you}`
+        },
+        waiting: {
+          badge: ['warn', state.lang === 'ko' ? '제3자 입금과 분리 안내' : 'Separates your due date from theirs'],
+          subject: `Re: Invoice ${inv} (${amt}) — payment timeline`,
+          body: `Hi ${first},\n\nI appreciate the update. That said, since my agreement is directly with your team and ${proj} has already been delivered, I'm unable to tie settlement of invoice ${inv} (${amt}) to a third-party payout.\n\nCould you share a firm payment date from your side this week? If splitting it helps keep things moving, I'm happy to discuss a short two-part schedule.${linkLine}\n\nThanks for helping wrap this up,\n${you}`
+        },
+        missed: {
+          badge: ['ok', state.lang === 'ko' ? '재발송 · 가볍게 마무리' : 'Quick resend · frictionless'],
+          subject: `Invoice ${inv} (${amt}) — resent for easy reference`,
+          body: `Hi ${first},\n\nNo worries at all — inboxes get crowded fast! Here are the details for invoice ${inv} (${amt}) covering ${proj} so you can process it easily.${linkLine}\n\nPlease let me know once it's queued up on your end. Thanks!\n\nBest,\n${you}`
+        },
+        scope: {
+          badge: ['warn', state.lang === 'ko' ? '쟁점 분리 · 합의 유도' : 'Isolates disputed line items'],
+          subject: `Re: Invoice ${inv} — clarifying ${proj} scope`,
+          body: `Hi ${first},\n\nHappy to walk through any questions on ${proj}. Let's hop on a quick note here so everything stays clear — which specific line item on invoice ${inv} (${amt}) would you like me to clarify?\n\nIn the meantime, if the undisputed portion is ready to go, clearing that helps keep our account current while we sort out the rest.${linkLine}\n\nLooking forward to your reply,\n${you}`
+        }
+      };
+      return map[state.excuse];
+    }
+
+    const s = state.stage;
+    const t = state.tone;
+
+    if (s === '3') {
+      const bodies = {
+        friendly: `Hi ${first},\n\nHope your week is going smoothly! Just floating invoice ${inv} (${amt}) for ${proj} back to the top of your inbox in case it slipped past.\n\nIt's now 3 days past the due date. Whenever you have a moment, please let me know when payment might go out.${linkLine}\n\nThanks so much,\n${you}`,
+        neutral: `Hi ${first},\n\nQuick reminder that invoice ${inv} (${amt}) for ${proj} is 3 days past due.\n\nCould you confirm when payment is scheduled on your end?${linkLine}\n\nBest regards,\n${you}`,
+        final: `Hi ${first},\n\nThis is a prompt follow-up on invoice ${inv} (${amt}) for ${proj}, now 3 days past its due date. Please arrange payment at your earliest convenience and confirm once sent.${linkLine}\n\nRegards,\n${you}`
+      };
+      return {
+        badge: ['ok', state.lang === 'ko' ? '부드러운 1차 리마인더 · 관계 안전' : 'Gentle nudge · keeps relationship warm'],
+        subject: t === 'friendly' ? `Quick check-in on Invoice ${inv} (${amt})` : `Reminder: Invoice ${inv} (${amt}) past due`,
+        body: bodies[t]
+      };
+    }
+
+    if (s === '7') {
+      const bodies = {
+        friendly: `Hi ${first},\n\nChecking back in on invoice ${inv} (${amt}) for ${proj}, which is now 7 days overdue. I know schedules get hectic, so I wanted to make sure you still have everything you need to process it.${linkLine}\n\nA quick reply with an expected payment date would be super helpful.\n\nWarmly,\n${you}`,
+        neutral: `Hi ${first},\n\nFollowing up again on invoice ${inv} (${amt}) for ${proj} — it is now 7 days past due.\n\nPlease let me know the exact date payment will be processed so I can update my records.${linkLine}\n\nThank you,\n${you}`,
+        final: `Hi ${first},\n\nInvoice ${inv} (${amt}) for ${proj} is now 7 days overdue with no payment confirmation yet. Please process this balance promptly and reply today with the payment date.${linkLine}\n\nBest,\n${you}`
+      };
+      return {
+        badge: ['ok', state.lang === 'ko' ? '예상 입금일 확인 · 실무 표준' : 'Asks for a firm date · standard follow-up'],
+        subject: `Follow-up: Invoice ${inv} (${amt}) — 7 days past due`,
+        body: bodies[t]
+      };
+    }
+
+    if (s === '14') {
+      const bodies = {
+        friendly: `Hi ${first},\n\nI'm reaching out once more regarding invoice ${inv} (${amt}) for ${proj}, now 14 days overdue. If something came up on your side or there's an issue with the invoice, just let me know — happy to figure out a practical plan together.${linkLine}\n\nCould you share an update by Friday?\n\nBest,\n${you}`,
+        neutral: `Hi ${first},\n\nInvoice ${inv} (${amt}) for ${proj} is now 14 days past due. Because I haven't heard back, I need to confirm payment timing before starting any additional work on your account.\n\nPlease share a confirmed payment date or let me know if an accounting detail is holding this up.${linkLine}\n\nRegards,\n${you}`,
+        final: `Hi ${first},\n\nInvoice ${inv} (${amt}) for ${proj} is 14 days overdue. Please note that ongoing work and revisions will pause until this open balance is cleared or a written payment schedule is agreed.${linkLine}\n\nPlease reply within 48 hours to confirm.\n\nBest regards,\n${you}`
+      };
+      return {
+        badge: ['warn', state.lang === 'ko' ? '추가 작업 일시보류 언급 · 정중함 유지' : 'Pauses new work politely · clear boundary'],
+        subject: `Action needed: Invoice ${inv} (${amt}) — 14 days overdue`,
+        body: bodies[t]
+      };
+    }
+
+    // Day 30
+    const bodies = {
+      friendly: `Hi ${first},\n\nI haven't heard back about invoice ${inv} (${amt}) for ${proj}, which is now 30 days overdue. I really value our work together and would love to close this out smoothly without letting it linger further.${linkLine}\n\nIf you need a simple two-part payment option, just reply and let me know what works.\n\nBest,\n${you}`,
+      neutral: `Hi ${first},\n\nThis is a formal reminder that invoice ${inv} (${amt}) for ${proj} is now 30 days past due.\n\nPlease confirm full payment or propose a firm settlement date within 5 business days so we can keep the account in good standing. All new deliverables remain paused until resolved.${linkLine}\n\nRegards,\n${you}`,
+      final: `Hi ${first},\n\nInvoice ${inv} (${amt}) for ${proj} is now 30 days past due and remains unresolved despite earlier reminders.\n\nPlease arrange payment within 5 business days or contact me immediately to confirm a written payment plan. I would prefer to resolve this directly and amicably.${linkLine}\n\nSincerely,\n${you}`
+    };
+    return {
+      badge: ['bad', state.lang === 'ko' ? '30일 최종 확인 · 협박 문구 없음' : '30-day final polite notice · non-threatening'],
+      subject: `Final reminder: Invoice ${inv} (${amt}) — 30 days past due`,
+      body: bodies[t]
+    };
+  }
+
+  function render() {
+    const t = uiText[state.lang];
+    document.getElementById('subtitle').textContent = t.subtitle;
+    document.getElementById('langBtn').textContent = t.langBtn;
+    document.getElementById('tabSeq').textContent = t.tabSeq;
+    document.getElementById('tabExcuse').textContent = t.tabExcuse;
+    document.getElementById('detailsTitle').textContent = t.detailsTitle;
+    document.getElementById('lblClient').textContent = t.lblClient;
+    document.getElementById('lblYou').textContent = t.lblYou;
+    document.getElementById('lblInv').textContent = t.lblInv;
+    document.getElementById('lblAmt').textContent = t.lblAmt;
+    document.getElementById('lblProj').textContent = t.lblProj;
+    document.getElementById('lblPay').textContent = t.lblPay;
+    document.getElementById('lblTone').textContent = t.lblTone;
+    document.getElementById('seqTitle').textContent = t.seqTitle;
+    document.getElementById('excuseTitle').textContent = t.excuseTitle;
+    document.getElementById('lblSubject').textContent = t.lblSubject;
+    document.getElementById('lblBody').textContent = t.lblBody;
+    document.getElementById('copySubBtn').textContent = t.copySub;
+    document.getElementById('copyAllBtn').textContent = t.copyAll;
+    document.getElementById('disclaimer').textContent = t.disclaimer;
+
+    document.querySelectorAll('#toneChips .chip').forEach(b => {
+      b.textContent = t.tones[b.dataset.tone];
+      b.classList.toggle('active', b.dataset.tone === state.tone);
+    });
+    document.querySelectorAll('#stageChips .chip').forEach(b => {
+      b.classList.toggle('active', b.dataset.stage === state.stage);
+    });
+    document.querySelectorAll('#excuseChips .chip').forEach(b => {
+      b.textContent = t.excuses[b.dataset.excuse];
+      b.classList.toggle('active', b.dataset.excuse === state.excuse);
+    });
+
+    const isSeq = state.mode === 'seq';
+    document.getElementById('tabSeq').classList.toggle('active', isSeq);
+    document.getElementById('tabExcuse').classList.toggle('active', !isSeq);
+    document.getElementById('seqControls').classList.toggle('hidden', !isSeq);
+    document.getElementById('excuseControls').classList.toggle('hidden', isSeq);
+    document.getElementById('toneWrap').classList.toggle('hidden', !isSeq);
+
+    const out = buildEmail();
+    const badge = document.getElementById('stageBadge');
+    badge.className = 'badge ' + out.badge[0];
+    badge.textContent = out.badge[1];
+    document.getElementById('outSubject').textContent = out.subject;
+    document.getElementById('outBody').textContent = out.body;
+  }
+
+  function copyText(text, btn, defaultLabel, targetElId) {
+    const okLabel = state.lang === 'ko' ? '선택됨 · 길게 눌러 복사' : 'Selected — copy!';
+    const target = document.getElementById(targetElId);
+    if (target) {
+      const range = document.createRange();
+      range.selectNodeContents(target);
+      const sel = window.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(range);
+    }
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    let ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) {}
+    document.body.removeChild(ta);
+    btn.textContent = ok ? uiText[state.lang].copied : okLabel;
+    setTimeout(() => { btn.textContent = uiText[state.lang][defaultLabel]; }, 1600);
+  }
+
+  FIELDS.forEach(id => {
+    document.getElementById(id).addEventListener('input', e => {
+      localStorage.setItem(KEY_PREFIX + id, e.target.value);
+      render();
+    });
+  });
+
+  document.getElementById('toneChips').addEventListener('click', e => {
+    const btn = e.target.closest('.chip');
+    if (!btn) return;
+    state.tone = btn.dataset.tone;
+    localStorage.setItem(KEY_PREFIX + 'tone', state.tone);
+    render();
+  });
+
+  document.getElementById('stageChips').addEventListener('click', e => {
+    const btn = e.target.closest('.chip');
+    if (!btn) return;
+    state.stage = btn.dataset.stage;
+    localStorage.setItem(KEY_PREFIX + 'stage', state.stage);
+    render();
+  });
+
+  document.getElementById('excuseChips').addEventListener('click', e => {
+    const btn = e.target.closest('.chip');
+    if (!btn) return;
+    state.excuse = btn.dataset.excuse;
+    localStorage.setItem(KEY_PREFIX + 'excuse', state.excuse);
+    render();
+  });
+
+  document.getElementById('tabSeq').addEventListener('click', () => {
+    state.mode = 'seq';
+    sessionStorage.setItem('pc_mode', 'seq');
+    render();
+  });
+  document.getElementById('tabExcuse').addEventListener('click', () => {
+    state.mode = 'excuse';
+    sessionStorage.setItem('pc_mode', 'excuse');
+    render();
+  });
+
+  document.getElementById('langBtn').addEventListener('click', () => {
+    state.lang = state.lang === 'en' ? 'ko' : 'en';
+    sessionStorage.setItem('pc_lang', state.lang);
+    render();
+  });
+
+  document.getElementById('copySubBtn').addEventListener('click', e => {
+    copyText(document.getElementById('outSubject').textContent, e.currentTarget, 'copySub', 'outSubject');
+  });
+  document.getElementById('copyAllBtn').addEventListener('click', e => {
+    const sub = document.getElementById('outSubject').textContent;
+    const body = document.getElementById('outBody').textContent;
+    copyText(`Subject: ${sub}\n\n${body}`, e.currentTarget, 'copyAll', 'outBody');
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
