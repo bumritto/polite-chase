@@ -62,6 +62,7 @@
     display: flex;
     align-items: flex-start;
     justify-content: space-between;
+    flex-wrap: wrap;
     gap: 12px;
     margin-bottom: 14px;
   }
@@ -79,7 +80,17 @@
     color: var(--quiet);
     line-height: 1.4;
   }
-  .lang-btn {
+  .head-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    margin-left: auto;
+  }
+  .lang-btn,
+  .feedback-btn {
     appearance: none;
     border: 0;
     background: var(--card);
@@ -94,7 +105,8 @@
     cursor: pointer;
     transition: transform 120ms ease-out;
   }
-  .lang-btn:active { transform: scale(.97); }
+  .lang-btn:active,
+  .feedback-btn:active { transform: scale(.97); }
 
   .tabs {
     display: grid;
@@ -167,7 +179,9 @@
   }
   input[type="text"],
   input[type="number"],
-  input[type="url"] {
+  input[type="url"],
+  input[type="email"],
+  textarea {
     width: 100%;
     appearance: none;
     border: 0;
@@ -181,10 +195,18 @@
     border-radius: var(--radius-part);
     transition: box-shadow 120ms ease-out;
   }
-  input:focus {
+  textarea {
+    min-height: 110px;
+    padding: 12px;
+    line-height: 1.5;
+    resize: vertical;
+  }
+  input:focus,
+  textarea:focus {
     box-shadow: 0 0 0 2px var(--key);
   }
-  input::placeholder { color: var(--faint); }
+  input::placeholder,
+  textarea::placeholder { color: var(--faint); }
 
   .chips {
     display: flex;
@@ -220,6 +242,16 @@
     -webkit-overflow-scrolling: touch;
   }
   .stage-bar::-webkit-scrollbar { display: none; }
+  .stage-bar .chip {
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+  @media (min-width: 780px) {
+    .stage-bar {
+      flex-wrap: wrap;
+      overflow-x: visible;
+    }
+  }
 
   .badge {
     display: inline-block;
@@ -287,6 +319,14 @@
     background: var(--key);
     color: var(--on-key);
   }
+  .btn.link-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    text-decoration: none;
+  }
+  .btn:disabled { opacity: .55; }
   .note {
     margin: 14px 4px 0;
     font-size: 12px;
@@ -294,7 +334,121 @@
     line-height: 1.5;
     text-align: center;
   }
-  .hidden { display: none; }
+  .hidden { display: none !important; }
+
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    background: rgb(0 0 0 / .45);
+  }
+  @media (min-width: 640px) {
+    .modal-backdrop {
+      align-items: center;
+      padding: 20px;
+    }
+  }
+  .modal {
+    width: 100%;
+    max-width: 520px;
+    max-height: 92vh;
+    max-height: 92dvh;
+    overflow-y: auto;
+    background: var(--card);
+    color: var(--text);
+    border-radius: 20px 20px 0 0;
+    padding: 20px 18px calc(20px + env(safe-area-inset-bottom));
+    box-shadow: 0 12px 40px rgb(0 0 0 / .22);
+  }
+  @media (min-width: 640px) {
+    .modal {
+      border-radius: 20px;
+      padding-bottom: 20px;
+    }
+  }
+  .modal-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 6px;
+  }
+  .modal-title {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+  }
+  .modal-close {
+    appearance: none;
+    border: 0;
+    background: var(--fill);
+    color: var(--text);
+    font: inherit;
+    font-size: 17px;
+    line-height: 1;
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    border-radius: 999px;
+    cursor: pointer;
+  }
+  .modal-close:active { transform: scale(.95); }
+  .modal-intro {
+    margin: 0 0 14px;
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--quiet);
+  }
+  .feedback-field {
+    margin-bottom: 14px;
+    min-width: 0;
+  }
+  .field-label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--quiet);
+    margin-bottom: 6px;
+  }
+  .feedback-context {
+    margin: 0 0 12px;
+    padding: 10px 12px;
+    background: var(--fill);
+    border-radius: 10px;
+    font-size: 11px;
+    line-height: 1.55;
+    color: var(--quiet);
+    white-space: pre-wrap;
+  }
+  .feedback-error {
+    margin: 0 0 8px;
+    min-height: 16px;
+    font-size: 12px;
+    color: var(--bad);
+  }
+  .feedback-status {
+    margin: 10px 0 0;
+    min-height: 16px;
+    font-size: 12px;
+    text-align: center;
+    color: var(--ok);
+  }
+  .feedback-actions {
+    display: grid;
+    gap: 8px;
+  }
+  .feedback-actions .btn { width: 100%; }
+  .feedback-hint {
+    margin: 12px 2px 0;
+    font-size: 12px;
+    line-height: 1.5;
+    text-align: center;
+    color: var(--quiet);
+  }
 </style>
 </head>
 <body>
@@ -304,7 +458,10 @@
       <h1>PoliteChase</h1>
       <p class="sub" id="subtitle">Get paid without sounding like the annoying guy.</p>
     </div>
-    <button class="lang-btn" id="langBtn" type="button">한글 안내</button>
+    <div class="head-actions">
+      <button class="feedback-btn" id="feedbackBtn" type="button">Feedback</button>
+      <button class="lang-btn" id="langBtn" type="button">한글 안내</button>
+    </div>
   </header>
 
   <div class="tabs" role="tablist">
@@ -359,8 +516,10 @@
 
     <section class="card">
       <div id="seqControls">
-        <h2 class="card-title" id="seqTitle">Pick Overdue Stage</h2>
+        <h2 class="card-title" id="seqTitle">Pick Follow-up Stage</h2>
         <div class="stage-bar" id="stageChips">
+          <button class="chip" type="button" data-stage="d-3">D-3 · 3 Days Before</button>
+          <button class="chip" type="button" data-stage="d+1">D+1 · 1 Day After</button>
           <button class="chip" type="button" data-stage="3">Day 3</button>
           <button class="chip active" type="button" data-stage="7">Day 7</button>
           <button class="chip" type="button" data-stage="14">Day 14</button>
@@ -402,10 +561,58 @@
   </p>
 </div>
 
+<div class="modal-backdrop hidden" id="feedbackModal" role="dialog" aria-modal="true" aria-labelledby="fbTitle">
+  <div class="modal" role="document">
+    <div class="modal-head">
+      <h2 class="modal-title" id="fbTitle">Send Feedback</h2>
+      <button class="modal-close" id="fbClose" type="button" aria-label="Close">✕</button>
+    </div>
+    <p class="modal-intro" id="fbIntro"></p>
+
+    <div class="feedback-field">
+      <span class="field-label" id="fbCatLabel">Category</span>
+      <div class="chips" id="fbCats" role="group" aria-labelledby="fbCatLabel">
+        <button class="chip active" type="button" data-cat="bug" aria-pressed="true">Bug</button>
+        <button class="chip" type="button" data-cat="feature" aria-pressed="false">Feature Idea</button>
+        <button class="chip" type="button" data-cat="tone" aria-pressed="false">Tone / Template</button>
+        <button class="chip" type="button" data-cat="other" aria-pressed="false">Other</button>
+      </div>
+    </div>
+
+    <div class="feedback-field">
+      <label class="field-label" for="fbMessage" id="fbMsgLabel">Message</label>
+      <textarea id="fbMessage" rows="4" maxlength="2000"></textarea>
+    </div>
+
+    <div class="feedback-field">
+      <label class="field-label" for="fbEmail" id="fbEmailLabel">Reply email (optional)</label>
+      <input id="fbEmail" type="email" autocomplete="email" placeholder="you@example.com">
+    </div>
+
+    <div class="feedback-context" id="fbContext" aria-live="polite"></div>
+
+    <p class="feedback-error" id="fbError" role="alert"></p>
+
+    <div class="feedback-actions">
+      <a class="btn primary link-btn" id="fbIssueLink" href="https://github.com/bumritto/polite-chase/issues/new" target="_blank" rel="noopener">Open pre-filled GitHub Issue</a>
+      <button class="btn secondary" id="fbCopy" type="button">Copy feedback</button>
+      <button class="btn secondary hidden" id="fbSend" type="button">Send feedback</button>
+    </div>
+    <p class="feedback-hint" id="fbHint"></p>
+    <p class="feedback-status" id="fbStatus" role="status" aria-live="polite"></p>
+  </div>
+</div>
+
 <script>
 (function () {
   const FIELDS = ['clientName', 'yourName', 'invoiceNo', 'amount', 'project', 'payLink'];
   const KEY_PREFIX = 'politeChase_v1_';
+  const STAGES = ['d-3', 'd+1', '3', '7', '14', '30'];
+  const ISSUE_BASE = 'https://github.com/bumritto/polite-chase/issues/new';
+
+  // Optional direct-send endpoint for the feedback widget (e.g. Formspree: 'https://formspree.io/f/xxxxxxx').
+  // Leave '' to hide the send button. No personal email address is embedded in this page.
+  const FEEDBACK_ENDPOINT = '';
 
   const uiText = {
     en: {
@@ -421,7 +628,7 @@
       lblProj: 'Project / Service',
       lblPay: 'Payment Link (optional)',
       lblTone: 'Tone',
-      seqTitle: 'Pick Overdue Stage',
+      seqTitle: 'Pick Follow-up Stage',
       excuseTitle: 'What did the client say?',
       lblSubject: 'Subject',
       lblBody: 'Email Body',
@@ -430,12 +637,38 @@
       copied: 'Copied!',
       disclaimer: 'Drafting helper only — not legal or debt-collection advice. Review before sending. Always avoid threatening language.',
       tones: { friendly: 'Friendly', neutral: 'Firm & Polite', final: 'Final Reminder' },
+      stageNames: {
+        'd-3': 'D-3 · 3 Days Before',
+        'd+1': 'D+1 · 1 Day After',
+        '3': 'Day 3',
+        '7': 'Day 7',
+        '14': 'Day 14',
+        '30': 'Day 30'
+      },
       excuses: {
         tight: 'Cash is tight',
         waiting: 'Waiting on my client',
         missed: "Didn't see invoice",
         scope: 'Questioning scope'
-      }
+      },
+      feedback: 'Feedback',
+      fbTitle: 'Send Feedback',
+      fbIntro: 'Found a bug or have an idea? Write a quick note below. Nothing from your invoice details is attached — only the language, stage, tone, and time.',
+      fbClose: 'Close',
+      fbCatLabel: 'Category',
+      fbCats: { bug: 'Bug', feature: 'Feature Idea', tone: 'Tone / Template', other: 'Other' },
+      fbMsgLabel: 'Message',
+      fbMsgPlaceholder: 'What happened, or what would help?',
+      fbEmailLabel: 'Reply email (optional)',
+      fbEmailPlaceholder: 'you@example.com',
+      fbContextLabel: 'Auto-included context (no invoice details):',
+      fbIssue: 'Open pre-filled GitHub Issue',
+      fbCopy: 'Copy feedback',
+      fbSend: 'Send feedback',
+      fbSent: 'Sent — thank you!',
+      fbSendFail: 'Could not send. Please copy the feedback or open a GitHub Issue instead.',
+      fbNeedMsg: 'Please write a short message first.',
+      fbIssueHint: 'Opening a GitHub Issue needs a free GitHub account. Copy works for any channel.'
     },
     ko: {
       subtitle: '재촉하는 사람처럼 안 보이면서 정중하게 미수금 받는 영문 메일 생성기',
@@ -450,7 +683,7 @@
       lblProj: '프로젝트 / 작업명',
       lblPay: '결제 링크 (선택)',
       lblTone: '말투 강도',
-      seqTitle: '연체 단계 선택',
+      seqTitle: '단계 선택 (만기 전·후)',
       excuseTitle: '고객이 뭐라고 답했나요?',
       lblSubject: '제목 (영문)',
       lblBody: '본문 (영문)',
@@ -459,12 +692,38 @@
       copied: '복사됨!',
       disclaimer: '초안 작성 보조 도구이며 법률·채권추심 자문이 아닙니다. 발송 전 반드시 확인하세요. (협박·소송 문구는 자동 제외됨)',
       tones: { friendly: '부드럽게', neutral: '정중+단호', final: '최종 확인' },
+      stageNames: {
+        'd-3': 'D-3 · 만기 3일 전',
+        'd+1': 'D+1 · 만기 다음날',
+        '3': 'Day 3',
+        '7': 'Day 7',
+        '14': 'Day 14',
+        '30': 'Day 30'
+      },
       excuses: {
         tight: '자금이 부족해요',
         waiting: '내 고객 입금 대기 중',
         missed: '청구서 못 봤어요',
         scope: '작업 범위 문의'
-      }
+      },
+      feedback: '의견 보내기',
+      fbTitle: '의견 보내기',
+      fbIntro: '불편한 점이나 아이디어가 있으면 짧게 적어 주세요. 청구서 정보는 절대 함께 전송되지 않고, 언어·단계·말투·시간만 포함됩니다.',
+      fbClose: '닫기',
+      fbCatLabel: '분류',
+      fbCats: { bug: '불편해요', feature: '기능 제안', tone: '문구 요청', other: '기타' },
+      fbMsgLabel: '내용',
+      fbMsgPlaceholder: '어떤 점이 불편했는지, 또는 어떤 기능이 있으면 좋을지 적어 주세요.',
+      fbEmailLabel: '답장 받을 이메일 (선택)',
+      fbEmailPlaceholder: 'you@example.com',
+      fbContextLabel: '함께 포함되는 정보 (청구서 정보 없음):',
+      fbIssue: 'GitHub Issue로 열기 (미리 채워짐)',
+      fbCopy: '의견 복사',
+      fbSend: '의견 보내기',
+      fbSent: '전송됨 — 감사합니다!',
+      fbSendFail: '전송에 실패했어요. 의견을 복사하거나 GitHub Issue로 열어 주세요.',
+      fbNeedMsg: '내용을 먼저 적어 주세요.',
+      fbIssueHint: 'GitHub Issue로 열려면 무료 GitHub 계정이 필요해요. 복사는 어디로든 보낼 수 있어요.'
     }
   };
 
@@ -473,8 +732,10 @@
     lang: sessionStorage.getItem('pc_lang') || 'en',
     tone: localStorage.getItem(KEY_PREFIX + 'tone') || 'friendly',
     stage: localStorage.getItem(KEY_PREFIX + 'stage') || '7',
-    excuse: localStorage.getItem(KEY_PREFIX + 'excuse') || 'tight'
+    excuse: localStorage.getItem(KEY_PREFIX + 'excuse') || 'tight',
+    fbCat: 'bug'
   };
+  if (STAGES.indexOf(state.stage) === -1) state.stage = '7';
 
   FIELDS.forEach(id => {
     const saved = localStorage.getItem(KEY_PREFIX + id);
@@ -526,6 +787,32 @@
 
     const s = state.stage;
     const t = state.tone;
+
+    if (s === 'd-3') {
+      const bodies = {
+        friendly: `Hi ${first},\n\nQuick heads-up before the due date: invoice ${inv} (${amt}) for ${proj} is due in 3 days.\n\nIf you need anything from me to get it through your system — a copy of the invoice, a receipt, a PO reference — just reply and I'll send it right over. No action needed if it's already set.${linkLine}\n\nThanks as always,\n${you}`,
+        neutral: `Hi ${first},\n\nA quick note ahead of the due date: invoice ${inv} (${amt}) for ${proj} is due in 3 days.\n\nPlease let me know if your accounts team needs anything further (invoice copy, banking details, or a PO reference) so payment is ready by the due date.${linkLine}\n\nThank you,\n${you}`,
+        final: `Hi ${first},\n\nThis is a routine confirmation that invoice ${inv} (${amt}) for ${proj} is due in 3 days.\n\nCould you confirm that payment is scheduled for the due date and that nothing is missing on your side?${linkLine}\n\nThank you,\n${you}`
+      };
+      return {
+        badge: ['ok', state.lang === 'ko' ? '만기 전 확인 · 부담 없는 사전 안내' : 'Pre-due check-in · low pressure'],
+        subject: t === 'friendly' ? `Heads-up: Invoice ${inv} (${amt}) due in 3 days` : t === 'neutral' ? `Invoice ${inv} (${amt}) — due in 3 days` : `Upcoming due date: Invoice ${inv} (${amt})`,
+        body: bodies[t]
+      };
+    }
+
+    if (s === 'd+1') {
+      const bodies = {
+        friendly: `Hi ${first},\n\nJust a small check-in — invoice ${inv} (${amt}) for ${proj} was due yesterday, and I wanted to make sure it landed somewhere visible and didn't get buried in your inbox.\n\nIf it's already in the queue, no need to do anything. If not, here are the details again.${linkLine}\n\nThanks!\n${you}`,
+        neutral: `Hi ${first},\n\nA quick note that invoice ${inv} (${amt}) for ${proj} was due yesterday. It may already be in your queue — I just wanted to confirm this reached the right person and didn't get lost along the way.\n\nCould you reply to confirm it has been received?${linkLine}\n\nThank you,\n${you}`,
+        final: `Hi ${first},\n\nFollowing up that invoice ${inv} (${amt}) for ${proj} was due yesterday. As I haven't received a confirmation yet, could you check that it landed on your side and let me know once payment is scheduled?${linkLine}\n\nRegards,\n${you}`
+      };
+      return {
+        badge: ['ok', state.lang === 'ko' ? '만기 다음날 가벼운 확인 · 인박스 도착 확인' : 'Light day-after nudge · checks it landed'],
+        subject: t === 'friendly' ? `Quick check: Invoice ${inv} (${amt}) — did this land?` : `Invoice ${inv} (${amt}) — 1 day past due`,
+        body: bodies[t]
+      };
+    }
 
     if (s === '3') {
       const bodies = {
@@ -579,6 +866,90 @@
     };
   }
 
+  function feedbackContext() {
+    const isSeq = state.mode === 'seq';
+    const en = uiText.en;
+    const lines = [
+      'App: PoliteChase',
+      `Language: ${state.lang}`,
+      `Tab: ${isSeq ? 'Follow-up Sequence' : 'Reply to Excuse'}`
+    ];
+    if (isSeq) {
+      lines.push(`Stage: ${en.stageNames[state.stage] || state.stage}`);
+      lines.push(`Tone: ${en.tones[state.tone] || state.tone}`);
+    } else {
+      lines.push(`Excuse: ${en.excuses[state.excuse] || state.excuse}`);
+    }
+    lines.push(`Time: ${new Date().toISOString()}`);
+    return lines.join('\n');
+  }
+
+  function feedbackMessage() {
+    return document.getElementById('fbMessage').value.trim();
+  }
+
+  function buildFeedbackReport() {
+    const t = uiText[state.lang];
+    const cat = state.fbCat || 'bug';
+    const catLabel = t.fbCats[cat];
+    const msg = feedbackMessage();
+    const email = document.getElementById('fbEmail').value.trim();
+    return `[Feedback · ${catLabel}]\n\n${msg || '(no message)'}\n\nReply email: ${email || '(not provided)'}\n\n--- Auto-included context (no invoice details) ---\n${feedbackContext()}`;
+  }
+
+  function feedbackIssueUrl() {
+    const t = uiText[state.lang];
+    const cat = state.fbCat || 'bug';
+    const catLabel = t.fbCats[cat];
+    const msg = feedbackMessage();
+    if (!msg) return ISSUE_BASE;
+    const firstLine = msg.split('\n')[0].trim();
+    const short = firstLine.length > 60 ? firstLine.slice(0, 57).trimEnd() + '…' : firstLine;
+    const title = `[Feedback] ${catLabel}${short ? ' — ' + short : ''}`;
+    const body = `${buildFeedbackReport()}\n\n---\nSent from the PoliteChase feedback widget`;
+    return `${ISSUE_BASE}?title=${encodeURIComponent(title)}&body=${encodeURIComponent(body)}`;
+  }
+
+  function updateFeedback() {
+    const t = uiText[state.lang];
+    document.getElementById('fbContext').textContent = `${t.fbContextLabel}\n${feedbackContext()}`;
+    document.getElementById('fbIssueLink').href = feedbackIssueUrl();
+  }
+
+  function setFbError(msg) {
+    document.getElementById('fbError').textContent = msg || '';
+    if (msg) document.getElementById('fbStatus').textContent = '';
+  }
+
+  function setFbStatus(msg) {
+    document.getElementById('fbStatus').textContent = msg || '';
+    if (msg) document.getElementById('fbError').textContent = '';
+  }
+
+  function applyFeedbackText() {
+    const t = uiText[state.lang];
+    document.getElementById('fbTitle').textContent = t.fbTitle;
+    document.getElementById('fbIntro').textContent = t.fbIntro;
+    document.getElementById('fbClose').setAttribute('aria-label', t.fbClose);
+    document.getElementById('fbCatLabel').textContent = t.fbCatLabel;
+    document.querySelectorAll('#fbCats .chip').forEach(b => {
+      const on = b.dataset.cat === state.fbCat;
+      b.textContent = t.fbCats[b.dataset.cat];
+      b.classList.toggle('active', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    document.getElementById('fbMsgLabel').textContent = t.fbMsgLabel;
+    document.getElementById('fbMessage').placeholder = t.fbMsgPlaceholder;
+    document.getElementById('fbEmailLabel').textContent = t.fbEmailLabel;
+    document.getElementById('fbEmail').placeholder = t.fbEmailPlaceholder;
+    document.getElementById('fbIssueLink').textContent = t.fbIssue;
+    document.getElementById('fbCopy').textContent = t.fbCopy;
+    document.getElementById('fbSend').textContent = t.fbSend;
+    document.getElementById('fbHint').textContent = t.fbIssueHint;
+    document.getElementById('fbSend').classList.toggle('hidden', !FEEDBACK_ENDPOINT);
+    updateFeedback();
+  }
+
   function render() {
     const t = uiText[state.lang];
     document.getElementById('subtitle').textContent = t.subtitle;
@@ -600,12 +971,14 @@
     document.getElementById('copySubBtn').textContent = t.copySub;
     document.getElementById('copyAllBtn').textContent = t.copyAll;
     document.getElementById('disclaimer').textContent = t.disclaimer;
+    document.getElementById('feedbackBtn').textContent = t.feedback;
 
     document.querySelectorAll('#toneChips .chip').forEach(b => {
       b.textContent = t.tones[b.dataset.tone];
       b.classList.toggle('active', b.dataset.tone === state.tone);
     });
     document.querySelectorAll('#stageChips .chip').forEach(b => {
+      b.textContent = t.stageNames[b.dataset.stage] || b.textContent;
       b.classList.toggle('active', b.dataset.stage === state.stage);
     });
     document.querySelectorAll('#excuseChips .chip').forEach(b => {
@@ -626,6 +999,8 @@
     badge.textContent = out.badge[1];
     document.getElementById('outSubject').textContent = out.subject;
     document.getElementById('outBody').textContent = out.body;
+
+    applyFeedbackText();
   }
 
   function copyText(text, btn, defaultLabel, targetElId) {
@@ -706,6 +1081,127 @@
     const sub = document.getElementById('outSubject').textContent;
     const body = document.getElementById('outBody').textContent;
     copyText(`Subject: ${sub}\n\n${body}`, e.currentTarget, 'copyAll', 'outBody');
+  });
+
+  // ---- Feedback modal ----
+  let lastFocus = null;
+
+  function openFeedback() {
+    const modal = document.getElementById('feedbackModal');
+    applyFeedbackText();
+    setFbError('');
+    setFbStatus('');
+    modal.classList.remove('hidden');
+    document.documentElement.style.overflow = 'hidden';
+    lastFocus = document.activeElement;
+    document.getElementById('fbMessage').focus();
+  }
+
+  function closeFeedback() {
+    document.getElementById('feedbackModal').classList.add('hidden');
+    document.documentElement.style.overflow = '';
+    if (lastFocus && typeof lastFocus.focus === 'function') lastFocus.focus();
+  }
+
+  document.getElementById('feedbackBtn').addEventListener('click', openFeedback);
+  document.getElementById('fbClose').addEventListener('click', closeFeedback);
+  document.getElementById('feedbackModal').addEventListener('click', e => {
+    if (e.target === e.currentTarget) closeFeedback();
+  });
+
+  document.addEventListener('keydown', e => {
+    const modal = document.getElementById('feedbackModal');
+    if (modal.classList.contains('hidden')) return;
+    if (e.key === 'Escape') { closeFeedback(); return; }
+    if (e.key === 'Tab') {
+      const focusables = Array.prototype.slice.call(
+        modal.querySelectorAll('button, a[href], textarea, input')
+      ).filter(el => !el.classList.contains('hidden') && !el.disabled);
+      if (!focusables.length) return;
+      const first = focusables[0];
+      const last = focusables[focusables.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
+    }
+  });
+
+  document.getElementById('fbCats').addEventListener('click', e => {
+    const btn = e.target.closest('.chip');
+    if (!btn) return;
+    state.fbCat = btn.dataset.cat;
+    applyFeedbackText();
+    setFbError('');
+  });
+
+  document.getElementById('fbMessage').addEventListener('input', () => {
+    updateFeedback();
+    setFbError('');
+  });
+
+  document.getElementById('fbEmail').addEventListener('input', () => {
+    updateFeedback();
+    setFbError('');
+  });
+
+  document.getElementById('fbIssueLink').addEventListener('click', e => {
+    if (!feedbackMessage()) {
+      e.preventDefault();
+      setFbError(uiText[state.lang].fbNeedMsg);
+      document.getElementById('fbMessage').focus();
+      return;
+    }
+    updateFeedback();
+  });
+
+  document.getElementById('fbCopy').addEventListener('click', e => {
+    const t = uiText[state.lang];
+    if (!feedbackMessage()) {
+      setFbError(t.fbNeedMsg);
+      document.getElementById('fbMessage').focus();
+      return;
+    }
+    setFbError('');
+    copyText(buildFeedbackReport(), e.currentTarget, 'fbCopy', null);
+  });
+
+  document.getElementById('fbSend').addEventListener('click', async () => {
+    const t = uiText[state.lang];
+    if (!FEEDBACK_ENDPOINT) return;
+    if (!feedbackMessage()) {
+      setFbError(t.fbNeedMsg);
+      document.getElementById('fbMessage').focus();
+      return;
+    }
+    const btn = document.getElementById('fbSend');
+    btn.disabled = true;
+    setFbError('');
+    try {
+      const res = await fetch(FEEDBACK_ENDPOINT, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+        body: JSON.stringify({
+          category: state.fbCat,
+          message: feedbackMessage(),
+          email: document.getElementById('fbEmail').value.trim() || null,
+          context: feedbackContext(),
+          page: 'PoliteChase',
+          url: location.href
+        })
+      });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      document.getElementById('fbMessage').value = '';
+      updateFeedback();
+      setFbStatus(t.fbSent);
+    } catch (err) {
+      setFbError(t.fbSendFail);
+    } finally {
+      btn.disabled = false;
+    }
   });
 
   render();
