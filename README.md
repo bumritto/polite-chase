@@ -12,8 +12,8 @@
   - "Questioning scope" → isolates disputed line items and invites a clear discussion
 - Fill in your client's name, your name, invoice number, amount, project/service, and an optional payment link — the subject and email body update instantly.
 - One-click **Copy Subject** / **Copy Full Email**.
-- **Feedback** (`Feedback` / `의견 보내기`) — a small widget in the header opens a modal where visitors can pick a category (bug, feature idea, tone/template request, other), write a message, and either **open a pre-filled GitHub Issue** or **copy the report**. Only non-sensitive context (language, stage, tone, timestamp) is attached — never invoice details. To enable one-click submission without GitHub, set `FEEDBACK_ENDPOINT` in `index.html` to a form endpoint (e.g. Formspree); the Send button stays hidden while it is empty.
-- English and Korean interface.
+- **Feedback** — a small widget in the header opens a modal where visitors can pick a category (bug, feature idea, tone/template request, other), write a message, and either **open a pre-filled GitHub Issue** or **copy the report**. Only non-sensitive context (stage, tone, timestamp) is attached — never invoice details. To enable one-click submission without GitHub, set `FEEDBACK_ENDPOINT` in `index.html` to a form endpoint (e.g. Formspree); the Send button stays hidden while it is empty.
+- Clean, English-only interface designed for US and global freelance users.
 - No signup, no paywall, no external API calls, no server. Everything runs in your browser, and your inputs are saved only in your browser's local storage.
 
 ## How to use it

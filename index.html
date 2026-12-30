@@ -89,7 +89,6 @@
     justify-content: flex-end;
     margin-left: auto;
   }
-  .lang-btn,
   .feedback-btn {
     appearance: none;
     border: 0;
@@ -105,7 +104,6 @@
     cursor: pointer;
     transition: transform 120ms ease-out;
   }
-  .lang-btn:active,
   .feedback-btn:active { transform: scale(.97); }
 
   .tabs {
@@ -460,7 +458,6 @@
     </div>
     <div class="head-actions">
       <button class="feedback-btn" id="feedbackBtn" type="button">Feedback</button>
-      <button class="lang-btn" id="langBtn" type="button">한글 안내</button>
     </div>
   </header>
 
@@ -614,122 +611,63 @@
   // Leave '' to hide the send button. No personal email address is embedded in this page.
   const FEEDBACK_ENDPOINT = '';
 
-  const uiText = {
-    en: {
-      subtitle: 'Get paid without sounding like the annoying guy.',
-      langBtn: '한글 안내',
-      tabSeq: 'Follow-up Sequence',
-      tabExcuse: 'Reply to Excuse',
-      detailsTitle: 'Invoice Details',
-      lblClient: 'Client Name',
-      lblYou: 'Your Name',
-      lblInv: 'Invoice #',
-      lblAmt: 'Amount',
-      lblProj: 'Project / Service',
-      lblPay: 'Payment Link (optional)',
-      lblTone: 'Tone',
-      seqTitle: 'Pick Follow-up Stage',
-      excuseTitle: 'What did the client say?',
-      lblSubject: 'Subject',
-      lblBody: 'Email Body',
-      copySub: 'Copy Subject',
-      copyAll: 'Copy Full Email',
-      copied: 'Copied!',
-      disclaimer: 'Drafting helper only — not legal or debt-collection advice. Review before sending. Always avoid threatening language.',
-      tones: { friendly: 'Friendly', neutral: 'Firm & Polite', final: 'Final Reminder' },
-      stageNames: {
-        'd-3': 'D-3 · 3 Days Before',
-        'd+1': 'D+1 · 1 Day After',
-        '3': 'Day 3',
-        '7': 'Day 7',
-        '14': 'Day 14',
-        '30': 'Day 30'
-      },
-      excuses: {
-        tight: 'Cash is tight',
-        waiting: 'Waiting on my client',
-        missed: "Didn't see invoice",
-        scope: 'Questioning scope'
-      },
-      feedback: 'Feedback',
-      fbTitle: 'Send Feedback',
-      fbIntro: 'Found a bug or have an idea? Write a quick note below. Nothing from your invoice details is attached — only the language, stage, tone, and time.',
-      fbClose: 'Close',
-      fbCatLabel: 'Category',
-      fbCats: { bug: 'Bug', feature: 'Feature Idea', tone: 'Tone / Template', other: 'Other' },
-      fbMsgLabel: 'Message',
-      fbMsgPlaceholder: 'What happened, or what would help?',
-      fbEmailLabel: 'Reply email (optional)',
-      fbEmailPlaceholder: 'you@example.com',
-      fbContextLabel: 'Auto-included context (no invoice details):',
-      fbIssue: 'Open pre-filled GitHub Issue',
-      fbCopy: 'Copy feedback',
-      fbSend: 'Send feedback',
-      fbSent: 'Sent — thank you!',
-      fbSendFail: 'Could not send. Please copy the feedback or open a GitHub Issue instead.',
-      fbNeedMsg: 'Please write a short message first.',
-      fbIssueHint: 'Opening a GitHub Issue needs a free GitHub account. Copy works for any channel.'
+  const T = {
+    subtitle: 'Get paid without sounding like the annoying guy.',
+    tabSeq: 'Follow-up Sequence',
+    tabExcuse: 'Reply to Excuse',
+    detailsTitle: 'Invoice Details',
+    lblClient: 'Client Name',
+    lblYou: 'Your Name',
+    lblInv: 'Invoice #',
+    lblAmt: 'Amount',
+    lblProj: 'Project / Service',
+    lblPay: 'Payment Link (optional)',
+    lblTone: 'Tone',
+    seqTitle: 'Pick Follow-up Stage',
+    excuseTitle: 'What did the client say?',
+    lblSubject: 'Subject',
+    lblBody: 'Email Body',
+    copySub: 'Copy Subject',
+    copyAll: 'Copy Full Email',
+    copied: 'Copied!',
+    disclaimer: 'Drafting helper only — not legal or debt-collection advice. Review before sending. Always avoid threatening language.',
+    tones: { friendly: 'Friendly', neutral: 'Firm & Polite', final: 'Final Reminder' },
+    stageNames: {
+      'd-3': 'D-3 · 3 Days Before',
+      'd+1': 'D+1 · 1 Day After',
+      '3': 'Day 3',
+      '7': 'Day 7',
+      '14': 'Day 14',
+      '30': 'Day 30'
     },
-    ko: {
-      subtitle: '재촉하는 사람처럼 안 보이면서 정중하게 미수금 받는 영문 메일 생성기',
-      langBtn: 'English UI',
-      tabSeq: '연체 단계별 독촉',
-      tabExcuse: '고객 변명 답장',
-      detailsTitle: '청구서 정보',
-      lblClient: '고객 이름 (Client)',
-      lblYou: '보내는 사람 (Me)',
-      lblInv: '인보이스 번호',
-      lblAmt: '금액',
-      lblProj: '프로젝트 / 작업명',
-      lblPay: '결제 링크 (선택)',
-      lblTone: '말투 강도',
-      seqTitle: '단계 선택 (만기 전·후)',
-      excuseTitle: '고객이 뭐라고 답했나요?',
-      lblSubject: '제목 (영문)',
-      lblBody: '본문 (영문)',
-      copySub: '제목 복사',
-      copyAll: '제목+본문 복사',
-      copied: '복사됨!',
-      disclaimer: '초안 작성 보조 도구이며 법률·채권추심 자문이 아닙니다. 발송 전 반드시 확인하세요. (협박·소송 문구는 자동 제외됨)',
-      tones: { friendly: '부드럽게', neutral: '정중+단호', final: '최종 확인' },
-      stageNames: {
-        'd-3': 'D-3 · 만기 3일 전',
-        'd+1': 'D+1 · 만기 다음날',
-        '3': 'Day 3',
-        '7': 'Day 7',
-        '14': 'Day 14',
-        '30': 'Day 30'
-      },
-      excuses: {
-        tight: '자금이 부족해요',
-        waiting: '내 고객 입금 대기 중',
-        missed: '청구서 못 봤어요',
-        scope: '작업 범위 문의'
-      },
-      feedback: '의견 보내기',
-      fbTitle: '의견 보내기',
-      fbIntro: '불편한 점이나 아이디어가 있으면 짧게 적어 주세요. 청구서 정보는 절대 함께 전송되지 않고, 언어·단계·말투·시간만 포함됩니다.',
-      fbClose: '닫기',
-      fbCatLabel: '분류',
-      fbCats: { bug: '불편해요', feature: '기능 제안', tone: '문구 요청', other: '기타' },
-      fbMsgLabel: '내용',
-      fbMsgPlaceholder: '어떤 점이 불편했는지, 또는 어떤 기능이 있으면 좋을지 적어 주세요.',
-      fbEmailLabel: '답장 받을 이메일 (선택)',
-      fbEmailPlaceholder: 'you@example.com',
-      fbContextLabel: '함께 포함되는 정보 (청구서 정보 없음):',
-      fbIssue: 'GitHub Issue로 열기 (미리 채워짐)',
-      fbCopy: '의견 복사',
-      fbSend: '의견 보내기',
-      fbSent: '전송됨 — 감사합니다!',
-      fbSendFail: '전송에 실패했어요. 의견을 복사하거나 GitHub Issue로 열어 주세요.',
-      fbNeedMsg: '내용을 먼저 적어 주세요.',
-      fbIssueHint: 'GitHub Issue로 열려면 무료 GitHub 계정이 필요해요. 복사는 어디로든 보낼 수 있어요.'
-    }
+    excuses: {
+      tight: 'Cash is tight',
+      waiting: 'Waiting on my client',
+      missed: "Didn't see invoice",
+      scope: 'Questioning scope'
+    },
+    feedback: 'Feedback',
+    fbTitle: 'Send Feedback',
+    fbIntro: 'Found a bug or have an idea? Write a quick note below. Nothing from your invoice details is attached — only the stage, tone, and time.',
+    fbClose: 'Close',
+    fbCatLabel: 'Category',
+    fbCats: { bug: 'Bug', feature: 'Feature Idea', tone: 'Tone / Template', other: 'Other' },
+    fbMsgLabel: 'Message',
+    fbMsgPlaceholder: 'What happened, or what would help?',
+    fbEmailLabel: 'Reply email (optional)',
+    fbEmailPlaceholder: 'you@example.com',
+    fbContextLabel: 'Auto-included context (no invoice details):',
+    fbIssue: 'Open pre-filled GitHub Issue',
+    fbCopy: 'Copy feedback',
+    fbSend: 'Send feedback',
+    fbSent: 'Sent — thank you!',
+    fbSendFail: 'Could not send. Please copy the feedback or open a GitHub Issue instead.',
+    fbNeedMsg: 'Please write a short message first.',
+    fbIssueHint: 'Opening a GitHub Issue needs a free GitHub account. Copy works for any channel.'
   };
 
   let state = {
     mode: sessionStorage.getItem('pc_mode') || 'seq',
-    lang: sessionStorage.getItem('pc_lang') || 'en',
     tone: localStorage.getItem(KEY_PREFIX + 'tone') || 'friendly',
     stage: localStorage.getItem(KEY_PREFIX + 'stage') || '7',
     excuse: localStorage.getItem(KEY_PREFIX + 'excuse') || 'tight',
@@ -762,22 +700,22 @@
     if (state.mode === 'excuse') {
       const map = {
         tight: {
-          badge: ['warn', state.lang === 'ko' ? '분할납부 제안 · 관계 유지' : 'Offers a payment plan · stays calm'],
+          badge: ['warn', 'Offers a payment plan · stays calm'],
           subject: `Re: Invoice ${inv} (${amt}) — flexible payment option`,
           body: `Hi ${first},\n\nThanks for being upfront with me — I completely understand cash flow can get bumpy.\n\nTo make this easier on your end, we could split ${amt} for ${proj} into two scheduled payments (50% this week and 50% in 14 days). Would that work for you?${linkLine}\n\nLet me know what dates look realistic and I'll confirm right away.\n\nBest,\n${you}`
         },
         waiting: {
-          badge: ['warn', state.lang === 'ko' ? '제3자 입금과 분리 안내' : 'Separates your due date from theirs'],
+          badge: ['warn', 'Separates your due date from theirs'],
           subject: `Re: Invoice ${inv} (${amt}) — payment timeline`,
           body: `Hi ${first},\n\nI appreciate the update. That said, since my agreement is directly with your team and ${proj} has already been delivered, I'm unable to tie settlement of invoice ${inv} (${amt}) to a third-party payout.\n\nCould you share a firm payment date from your side this week? If splitting it helps keep things moving, I'm happy to discuss a short two-part schedule.${linkLine}\n\nThanks for helping wrap this up,\n${you}`
         },
         missed: {
-          badge: ['ok', state.lang === 'ko' ? '재발송 · 가볍게 마무리' : 'Quick resend · frictionless'],
+          badge: ['ok', 'Quick resend · frictionless'],
           subject: `Invoice ${inv} (${amt}) — resent for easy reference`,
           body: `Hi ${first},\n\nNo worries at all — inboxes get crowded fast! Here are the details for invoice ${inv} (${amt}) covering ${proj} so you can process it easily.${linkLine}\n\nPlease let me know once it's queued up on your end. Thanks!\n\nBest,\n${you}`
         },
         scope: {
-          badge: ['warn', state.lang === 'ko' ? '쟁점 분리 · 합의 유도' : 'Isolates disputed line items'],
+          badge: ['warn', 'Isolates disputed line items'],
           subject: `Re: Invoice ${inv} — clarifying ${proj} scope`,
           body: `Hi ${first},\n\nHappy to walk through any questions on ${proj}. Let's hop on a quick note here so everything stays clear — which specific line item on invoice ${inv} (${amt}) would you like me to clarify?\n\nIn the meantime, if the undisputed portion is ready to go, clearing that helps keep our account current while we sort out the rest.${linkLine}\n\nLooking forward to your reply,\n${you}`
         }
@@ -795,7 +733,7 @@
         final: `Hi ${first},\n\nThis is a routine confirmation that invoice ${inv} (${amt}) for ${proj} is due in 3 days.\n\nCould you confirm that payment is scheduled for the due date and that nothing is missing on your side?${linkLine}\n\nThank you,\n${you}`
       };
       return {
-        badge: ['ok', state.lang === 'ko' ? '만기 전 확인 · 부담 없는 사전 안내' : 'Pre-due check-in · low pressure'],
+        badge: ['ok', 'Pre-due check-in · low pressure'],
         subject: t === 'friendly' ? `Heads-up: Invoice ${inv} (${amt}) due in 3 days` : t === 'neutral' ? `Invoice ${inv} (${amt}) — due in 3 days` : `Upcoming due date: Invoice ${inv} (${amt})`,
         body: bodies[t]
       };
@@ -808,7 +746,7 @@
         final: `Hi ${first},\n\nFollowing up that invoice ${inv} (${amt}) for ${proj} was due yesterday. As I haven't received a confirmation yet, could you check that it landed on your side and let me know once payment is scheduled?${linkLine}\n\nRegards,\n${you}`
       };
       return {
-        badge: ['ok', state.lang === 'ko' ? '만기 다음날 가벼운 확인 · 인박스 도착 확인' : 'Light day-after nudge · checks it landed'],
+        badge: ['ok', 'Light day-after nudge · checks it landed'],
         subject: t === 'friendly' ? `Quick check: Invoice ${inv} (${amt}) — did this land?` : `Invoice ${inv} (${amt}) — 1 day past due`,
         body: bodies[t]
       };
@@ -821,7 +759,7 @@
         final: `Hi ${first},\n\nThis is a prompt follow-up on invoice ${inv} (${amt}) for ${proj}, now 3 days past its due date. Please arrange payment at your earliest convenience and confirm once sent.${linkLine}\n\nRegards,\n${you}`
       };
       return {
-        badge: ['ok', state.lang === 'ko' ? '부드러운 1차 리마인더 · 관계 안전' : 'Gentle nudge · keeps relationship warm'],
+        badge: ['ok', 'Gentle nudge · keeps relationship warm'],
         subject: t === 'friendly' ? `Quick check-in on Invoice ${inv} (${amt})` : `Reminder: Invoice ${inv} (${amt}) past due`,
         body: bodies[t]
       };
@@ -834,7 +772,7 @@
         final: `Hi ${first},\n\nInvoice ${inv} (${amt}) for ${proj} is now 7 days overdue with no payment confirmation yet. Please process this balance promptly and reply today with the payment date.${linkLine}\n\nBest,\n${you}`
       };
       return {
-        badge: ['ok', state.lang === 'ko' ? '예상 입금일 확인 · 실무 표준' : 'Asks for a firm date · standard follow-up'],
+        badge: ['ok', 'Asks for a firm date · standard follow-up'],
         subject: `Follow-up: Invoice ${inv} (${amt}) — 7 days past due`,
         body: bodies[t]
       };
@@ -847,7 +785,7 @@
         final: `Hi ${first},\n\nInvoice ${inv} (${amt}) for ${proj} is 14 days overdue. Please note that ongoing work and revisions will pause until this open balance is cleared or a written payment schedule is agreed.${linkLine}\n\nPlease reply within 48 hours to confirm.\n\nBest regards,\n${you}`
       };
       return {
-        badge: ['warn', state.lang === 'ko' ? '추가 작업 일시보류 언급 · 정중함 유지' : 'Pauses new work politely · clear boundary'],
+        badge: ['warn', 'Pauses new work politely · clear boundary'],
         subject: `Action needed: Invoice ${inv} (${amt}) — 14 days overdue`,
         body: bodies[t]
       };
@@ -860,7 +798,7 @@
       final: `Hi ${first},\n\nInvoice ${inv} (${amt}) for ${proj} is now 30 days past due and remains unresolved despite earlier reminders.\n\nPlease arrange payment within 5 business days or contact me immediately to confirm a written payment plan. I would prefer to resolve this directly and amicably.${linkLine}\n\nSincerely,\n${you}`
     };
     return {
-      badge: ['bad', state.lang === 'ko' ? '30일 최종 확인 · 협박 문구 없음' : '30-day final polite notice · non-threatening'],
+      badge: ['bad', '30-day final polite notice · non-threatening'],
       subject: `Final reminder: Invoice ${inv} (${amt}) — 30 days past due`,
       body: bodies[t]
     };
@@ -868,10 +806,9 @@
 
   function feedbackContext() {
     const isSeq = state.mode === 'seq';
-    const en = uiText.en;
+    const en = T;
     const lines = [
       'App: PoliteChase',
-      `Language: ${state.lang}`,
       `Tab: ${isSeq ? 'Follow-up Sequence' : 'Reply to Excuse'}`
     ];
     if (isSeq) {
@@ -889,7 +826,7 @@
   }
 
   function buildFeedbackReport() {
-    const t = uiText[state.lang];
+    const t = T;
     const cat = state.fbCat || 'bug';
     const catLabel = t.fbCats[cat];
     const msg = feedbackMessage();
@@ -898,7 +835,7 @@
   }
 
   function feedbackIssueUrl() {
-    const t = uiText[state.lang];
+    const t = T;
     const cat = state.fbCat || 'bug';
     const catLabel = t.fbCats[cat];
     const msg = feedbackMessage();
@@ -911,7 +848,7 @@
   }
 
   function updateFeedback() {
-    const t = uiText[state.lang];
+    const t = T;
     document.getElementById('fbContext').textContent = `${t.fbContextLabel}\n${feedbackContext()}`;
     document.getElementById('fbIssueLink').href = feedbackIssueUrl();
   }
@@ -927,7 +864,7 @@
   }
 
   function applyFeedbackText() {
-    const t = uiText[state.lang];
+    const t = T;
     document.getElementById('fbTitle').textContent = t.fbTitle;
     document.getElementById('fbIntro').textContent = t.fbIntro;
     document.getElementById('fbClose').setAttribute('aria-label', t.fbClose);
@@ -951,9 +888,8 @@
   }
 
   function render() {
-    const t = uiText[state.lang];
+    const t = T;
     document.getElementById('subtitle').textContent = t.subtitle;
-    document.getElementById('langBtn').textContent = t.langBtn;
     document.getElementById('tabSeq').textContent = t.tabSeq;
     document.getElementById('tabExcuse').textContent = t.tabExcuse;
     document.getElementById('detailsTitle').textContent = t.detailsTitle;
@@ -1004,7 +940,7 @@
   }
 
   function copyText(text, btn, defaultLabel, targetElId) {
-    const okLabel = state.lang === 'ko' ? '선택됨 · 길게 눌러 복사' : 'Selected — copy!';
+    const okLabel = 'Selected — copy!';
     const target = document.getElementById(targetElId);
     if (target) {
       const range = document.createRange();
@@ -1022,8 +958,8 @@
     let ok = false;
     try { ok = document.execCommand('copy'); } catch (e) {}
     document.body.removeChild(ta);
-    btn.textContent = ok ? uiText[state.lang].copied : okLabel;
-    setTimeout(() => { btn.textContent = uiText[state.lang][defaultLabel]; }, 1600);
+    btn.textContent = ok ? T.copied : okLabel;
+    setTimeout(() => { btn.textContent = T[defaultLabel]; }, 1600);
   }
 
   FIELDS.forEach(id => {
@@ -1065,12 +1001,6 @@
   document.getElementById('tabExcuse').addEventListener('click', () => {
     state.mode = 'excuse';
     sessionStorage.setItem('pc_mode', 'excuse');
-    render();
-  });
-
-  document.getElementById('langBtn').addEventListener('click', () => {
-    state.lang = state.lang === 'en' ? 'ko' : 'en';
-    sessionStorage.setItem('pc_lang', state.lang);
     render();
   });
 
@@ -1151,7 +1081,7 @@
   document.getElementById('fbIssueLink').addEventListener('click', e => {
     if (!feedbackMessage()) {
       e.preventDefault();
-      setFbError(uiText[state.lang].fbNeedMsg);
+      setFbError(T.fbNeedMsg);
       document.getElementById('fbMessage').focus();
       return;
     }
@@ -1159,7 +1089,7 @@
   });
 
   document.getElementById('fbCopy').addEventListener('click', e => {
-    const t = uiText[state.lang];
+    const t = T;
     if (!feedbackMessage()) {
       setFbError(t.fbNeedMsg);
       document.getElementById('fbMessage').focus();
@@ -1170,7 +1100,7 @@
   });
 
   document.getElementById('fbSend').addEventListener('click', async () => {
-    const t = uiText[state.lang];
+    const t = T;
     if (!FEEDBACK_ENDPOINT) return;
     if (!feedbackMessage()) {
       setFbError(t.fbNeedMsg);
