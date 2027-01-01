@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="PoliteChase — free invoice follow-up tracker and polite overdue reminder generator. Track invoices, get D-3 / D+1 / D+7 / D+14 / D+30 reminders, and send with one click from Gmail.">
 <title>PoliteChase</title>
 <style>
   :root {
@@ -10,16 +11,18 @@
     --card: #FFFFFF;
     --fill: #F1F3F5;
     --text: #111214;
-    --quiet: #666B73;
-    --faint: #9AA0A8;
+    --quiet: #5F656D;
+    --faint: #8A9099;
     --key: #111214;
     --on-key: #FFFFFF;
-    --ok: #12805C;
+    --ok: #0F7A58;
     --ok-bg: #E7F5EF;
-    --warn: #B25E09;
+    --warn: #A4530A;
     --warn-bg: #FDF2E4;
     --bad: #C62828;
     --bad-bg: #FDECEC;
+    --accent: #1F5FBF;
+    --accent-bg: #E6EFFC;
     --radius-card: 20px;
     --radius-part: 12px;
   }
@@ -39,6 +42,8 @@
       --warn-bg: rgb(242 179 102 / .14);
       --bad: #F28B82;
       --bad-bg: rgb(242 139 130 / .14);
+      --accent: #8AB4F8;
+      --accent-bg: rgb(138 180 248 / .16);
     }
   }
   * { box-sizing: border-box; }
@@ -64,7 +69,7 @@
     justify-content: space-between;
     flex-wrap: wrap;
     gap: 12px;
-    margin-bottom: 14px;
+    margin-bottom: 12px;
   }
   h1 {
     margin: 0;
@@ -89,6 +94,7 @@
     justify-content: flex-end;
     margin-left: auto;
   }
+
   .feedback-btn {
     appearance: none;
     border: 0;
@@ -106,6 +112,227 @@
   }
   .feedback-btn:active { transform: scale(.97); }
 
+  button:focus-visible,
+  a:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  .pro-banner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    background: var(--accent-bg);
+    border-radius: 16px;
+    padding: 10px 14px;
+    margin-bottom: 12px;
+  }
+  .pro-text {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.45;
+    font-weight: 500;
+    color: var(--text);
+    min-width: 0;
+  }
+  .pro-lead { font-weight: 700; }
+  .pro-price { font-weight: 700; color: var(--accent); white-space: nowrap; }
+  .pro-btn { flex-shrink: 0; }
+
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  @media (min-width: 780px) {
+    .stats { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  }
+  .stat {
+    background: var(--card);
+    border-radius: 16px;
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+  }
+  .stat-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--quiet);
+  }
+  .stat-value {
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+  }
+  .stat-accent .stat-value { color: var(--accent); }
+
+  .card {
+    background: var(--card);
+    border-radius: var(--radius-card);
+    padding: 18px;
+    min-width: 0;
+  }
+  .card-title {
+    margin: 0 0 14px;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+
+  .board-card { margin-bottom: 14px; }
+  .board-card .card-title { margin-bottom: 4px; }
+  .board-hint {
+    margin: 0 0 12px;
+    font-size: 12px;
+    color: var(--quiet);
+    line-height: 1.5;
+  }
+  .board-tools {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .board-list { display: grid; gap: 10px; }
+  .empty-note {
+    margin: 4px 2px 0;
+    font-size: 13px;
+    color: var(--quiet);
+    line-height: 1.5;
+  }
+  .board-msg {
+    margin: 10px 2px 0;
+    min-height: 16px;
+    font-size: 12px;
+    color: var(--ok);
+    line-height: 1.5;
+  }
+  .board-msg.error { color: var(--bad); }
+
+  .inv-card {
+    background: var(--fill);
+    border-radius: 16px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+  }
+  .inv-card.is-selected { outline: 2px dashed var(--quiet); outline-offset: 2px; }
+  .inv-card.is-due {
+    background: var(--card);
+    box-shadow: 0 0 0 2px var(--accent);
+  }
+  .inv-card.is-paid .inv-name,
+  .inv-card.is-paid .inv-amount { color: var(--quiet); }
+  .inv-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .inv-main {
+    appearance: none;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    padding: 2px 0;
+    min-height: 44px;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 0;
+    flex: 1 1 auto;
+  }
+  .inv-name {
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    overflow-wrap: anywhere;
+  }
+  .inv-meta {
+    font-size: 12px;
+    color: var(--quiet);
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+  }
+  .inv-amount {
+    font-size: 16px;
+    font-weight: 700;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .inv-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .badge {
+    display: inline-block;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 999px;
+    line-height: 1.35;
+  }
+  .inv-badges .badge { margin-bottom: 0; }
+  .badge.ok { background: var(--ok-bg); color: var(--ok); }
+  .badge.warn { background: var(--warn-bg); color: var(--warn); }
+  .badge.bad { background: var(--bad-bg); color: var(--bad); }
+  .badge.accent { background: var(--accent-bg); color: var(--accent); }
+
+  .seg {
+    display: inline-flex;
+    background: var(--card);
+    border-radius: 10px;
+    padding: 3px;
+    gap: 3px;
+    align-self: flex-start;
+    max-width: 100%;
+  }
+  .seg-btn {
+    appearance: none;
+    border: 0;
+    background: transparent;
+    color: var(--quiet);
+    font: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    min-height: 44px;
+    padding: 0 12px;
+    border-radius: 8px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background 140ms ease-out, color 140ms ease-out;
+  }
+  .seg-btn.active {
+    background: var(--key);
+    color: var(--on-key);
+  }
+  .inv-last {
+    margin: 0;
+    font-size: 12px;
+    color: var(--quiet);
+    line-height: 1.4;
+  }
+  .inv-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .inv-actions .btn { flex: 1 1 auto; }
+  .inv-card .btn.secondary { background: var(--card); }
+  .inv-card.is-due .btn.secondary { background: var(--fill); }
+
   .tabs {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -113,7 +340,7 @@
     background: var(--fill);
     padding: 4px;
     border-radius: 14px;
-    margin-bottom: 14px;
+    margin-bottom: 12px;
   }
   .tab {
     appearance: none;
@@ -134,6 +361,26 @@
   }
   .tab:active { transform: scale(.98); }
 
+  .compose-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    background: var(--card);
+    border-radius: 14px;
+    padding: 8px 12px;
+    margin-bottom: 12px;
+  }
+  .compose-status {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+    line-height: 1.4;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
   .grid {
     display: grid;
     grid-template-columns: 1fr;
@@ -146,18 +393,6 @@
     }
   }
 
-  .card {
-    background: var(--card);
-    border-radius: var(--radius-card);
-    padding: 18px;
-    min-width: 0;
-  }
-  .card-title {
-    margin: 0 0 14px;
-    font-size: 15px;
-    font-weight: 700;
-    letter-spacing: -0.01em;
-  }
   .field-row {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -168,7 +403,7 @@
     min-width: 0;
   }
   .field:last-child { margin-bottom: 0; }
-  label {
+  label, .field-label {
     display: block;
     font-size: 12px;
     font-weight: 600;
@@ -179,6 +414,7 @@
   input[type="number"],
   input[type="url"],
   input[type="email"],
+  input[type="date"],
   textarea {
     width: 100%;
     appearance: none;
@@ -193,6 +429,7 @@
     border-radius: var(--radius-part);
     transition: box-shadow 120ms ease-out;
   }
+  input[type="date"] { min-width: 0; }
   textarea {
     min-height: 110px;
     padding: 12px;
@@ -230,6 +467,12 @@
     color: var(--on-key);
   }
   .chip:active { transform: scale(.96); }
+  .tone-hint {
+    margin: 8px 0 0;
+    font-size: 12px;
+    color: var(--quiet);
+    line-height: 1.45;
+  }
 
   .stage-bar {
     display: flex;
@@ -251,17 +494,7 @@
     }
   }
 
-  .badge {
-    display: inline-block;
-    font-size: 12px;
-    font-weight: 600;
-    padding: 4px 10px;
-    border-radius: 999px;
-    margin-bottom: 10px;
-  }
-  .badge.ok { background: var(--ok-bg); color: var(--ok); }
-  .badge.warn { background: var(--warn-bg); color: var(--warn); }
-  .badge.bad { background: var(--bad-bg); color: var(--bad); }
+  .badge { margin-bottom: 10px; }
 
   .out-block {
     background: var(--fill);
@@ -284,12 +517,25 @@
     font-size: 14px;
     font-weight: 600;
     line-height: 1.45;
+    overflow-wrap: anywhere;
   }
   .body-text {
     font-size: 14px;
     line-height: 1.65;
     white-space: pre-wrap;
     color: var(--text);
+    overflow-wrap: anywhere;
+  }
+  .send-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+  .send-actions .btn {
+    font-size: 13px;
+    padding: 6px 10px;
+    line-height: 1.25;
   }
   .actions {
     display: grid;
@@ -317,6 +563,14 @@
     background: var(--key);
     color: var(--on-key);
   }
+  .btn.ghost {
+    background: transparent;
+    color: var(--quiet);
+  }
+  .btn.danger {
+    background: var(--bad-bg);
+    color: var(--bad);
+  }
   .btn.link-btn {
     display: flex;
     align-items: center;
@@ -324,7 +578,24 @@
     text-align: center;
     text-decoration: none;
   }
+  .btn.small {
+    min-height: 44px;
+    padding: 0 12px;
+    font-size: 13px;
+    border-radius: 10px;
+  }
+  .btn.wide-btn {
+    width: 100%;
+    margin-top: 10px;
+  }
   .btn:disabled { opacity: .55; }
+  .compose-note {
+    margin: 10px 2px 0;
+    font-size: 12px;
+    color: var(--quiet);
+    line-height: 1.5;
+    text-align: center;
+  }
   .note {
     margin: 14px 4px 0;
     font-size: 12px;
@@ -401,16 +672,29 @@
     line-height: 1.5;
     color: var(--quiet);
   }
+  .modal-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 4px;
+  }
+  .pro-list {
+    margin: 0 0 12px;
+    padding-left: 18px;
+    font-size: 13px;
+    line-height: 1.6;
+    color: var(--text);
+  }
+  .pro-list li { margin-bottom: 4px; }
+  .pro-note {
+    margin: 0 0 14px;
+    font-size: 12px;
+    color: var(--quiet);
+    line-height: 1.5;
+  }
   .feedback-field {
     margin-bottom: 14px;
     min-width: 0;
-  }
-  .field-label {
-    display: block;
-    font-size: 12px;
-    font-weight: 600;
-    color: var(--quiet);
-    margin-bottom: 6px;
   }
   .feedback-context {
     margin: 0 0 12px;
@@ -454,108 +738,238 @@
   <header>
     <div>
       <h1>PoliteChase</h1>
-      <p class="sub" id="subtitle">Get paid without sounding like the annoying guy.</p>
+      <p class="sub" data-i18n="subtitle">Get paid without sounding like the annoying guy.</p>
     </div>
     <div class="head-actions">
-      <button class="feedback-btn" id="feedbackBtn" type="button">Feedback</button>
+      <button class="feedback-btn" id="feedbackBtn" type="button" data-i18n="feedback">Feedback</button>
+
     </div>
   </header>
 
+  <div class="pro-banner">
+    <p class="pro-text"><span class="pro-lead" data-i18n="proLead">Coming soon:</span> <span data-i18n="proTitle">Auto-Send from Gmail &amp; Payment Tracking</span> <span class="pro-price" data-i18n="proPrice">($14/mo)</span></p>
+    <button class="btn small primary pro-btn" id="proBtn" type="button" data-i18n="proBtn">Early access</button>
+  </div>
+
+  <section class="stats" aria-label="Invoice summary">
+    <div class="stat">
+      <span class="stat-label" data-i18n="statOutstanding">Outstanding</span>
+      <span class="stat-value" id="statOutstanding">$0</span>
+    </div>
+    <div class="stat stat-accent">
+      <span class="stat-label" data-i18n="statToday">Send today</span>
+      <span class="stat-value" id="statToday">0</span>
+    </div>
+    <div class="stat">
+      <span class="stat-label" data-i18n="statOverdue">Overdue</span>
+      <span class="stat-value" id="statOverdue">0</span>
+    </div>
+    <div class="stat">
+      <span class="stat-label" data-i18n="statCollected">Collected</span>
+      <span class="stat-value" id="statCollected">$0</span>
+    </div>
+  </section>
+
+  <section class="card board-card" aria-labelledby="trackerTitle">
+    <h2 class="card-title" id="trackerTitle" data-i18n="trackerTitle">Invoice Tracker</h2>
+    <p class="board-hint" data-i18n="trackerHint">Saved in this browser only — nothing leaves your device. One-tap Gmail / Mail buttons use the recommended stage and your selected tone.</p>
+    <div class="board-tools">
+      <button class="btn small primary" id="addInvoiceBtn" type="button" data-i18n="addInvoice">Add invoice</button>
+      <button class="btn small secondary" id="loadSamplesBtn" type="button" data-i18n="loadSamples">Load samples</button>
+      <button class="btn small secondary" id="backupBtn" type="button" data-i18n="backupJson">Backup JSON</button>
+      <button class="btn small secondary" id="restoreBtn" type="button" data-i18n="restoreJson">Restore JSON</button>
+      <button class="btn small secondary" id="allIcsBtn" type="button" data-i18n="allIcs">All reminders (.ics)</button>
+      <input type="file" id="restoreFile" class="hidden" accept="application/json,.json" aria-hidden="true" tabindex="-1">
+    </div>
+    <div class="board-list" id="boardList"></div>
+    <p class="empty-note" id="boardEmpty" data-i18n="emptyBoard">No invoices yet. Add one, or load sample invoices to try the tracker.</p>
+    <p class="board-msg" id="boardMsg" role="status" aria-live="polite"></p>
+  </section>
+
   <div class="tabs" role="tablist">
-    <button class="tab active" id="tabSeq" type="button" role="tab">Follow-up Sequence</button>
-    <button class="tab" id="tabExcuse" type="button" role="tab">Reply to Excuse</button>
+    <button class="tab active" id="tabSeq" type="button" role="tab" data-i18n="tabSeq">Follow-up Sequence</button>
+    <button class="tab" id="tabExcuse" type="button" role="tab" data-i18n="tabExcuse">Reply to Excuse</button>
+  </div>
+
+  <div class="compose-bar">
+    <span class="compose-status" id="composeStatus"></span>
+    <button class="btn small secondary" id="composeBarBtn" type="button"></button>
   </div>
 
   <div class="grid">
     <section class="card">
-      <h2 class="card-title" id="detailsTitle">Invoice Details</h2>
+      <h2 class="card-title" data-i18n="detailsTitle">Invoice Details</h2>
       <div class="field-row">
         <div class="field">
-          <label for="clientName" id="lblClient">Client Name</label>
-          <input id="clientName" type="text" value="Alex Rivera" placeholder="Alex Rivera">
+          <label for="clientName" data-i18n="lblClient">Client name</label>
+          <input id="clientName" type="text" autocomplete="off" placeholder="Alex Rivera">
         </div>
         <div class="field">
-          <label for="yourName" id="lblYou">Your Name</label>
-          <input id="yourName" type="text" value="Sam Park" placeholder="Sam Park">
+          <label for="clientEmail" data-i18n="lblEmail">Client email</label>
+          <input id="clientEmail" type="email" autocomplete="off" placeholder="alex@example.com">
         </div>
       </div>
-
       <div class="field-row">
         <div class="field">
-          <label for="invoiceNo" id="lblInv">Invoice #</label>
-          <input id="invoiceNo" type="text" value="INV-204" placeholder="INV-204">
+          <label for="invoiceNo" data-i18n="lblInv">Invoice #</label>
+          <input id="invoiceNo" type="text" autocomplete="off" placeholder="INV-204">
         </div>
         <div class="field">
-          <label for="amount" id="lblAmt">Amount</label>
-          <input id="amount" type="text" value="$1,250" placeholder="$1,250">
+          <label for="amount" data-i18n="lblAmount">Amount ($)</label>
+          <input id="amount" type="text" inputmode="decimal" autocomplete="off" placeholder="1,250">
         </div>
       </div>
-
-      <div class="field">
-        <label for="project" id="lblProj">Project / Service</label>
-        <input id="project" type="text" value="Brand Landing Page" placeholder="Website Redesign">
+      <div class="field-row">
+        <div class="field">
+          <label for="dueDate" data-i18n="lblDue">Due date</label>
+          <input id="dueDate" type="date">
+        </div>
+        <div class="field">
+          <label for="yourName" data-i18n="lblYou">Your name</label>
+          <input id="yourName" type="text" autocomplete="off" placeholder="Sam Park">
+        </div>
       </div>
-
       <div class="field">
-        <label for="payLink" id="lblPay">Payment Link (optional)</label>
-        <input id="payLink" type="url" value="https://pay.example.com/inv-204" placeholder="https://...">
+        <label for="project" data-i18n="lblProj">Project / service</label>
+        <input id="project" type="text" autocomplete="off" placeholder="Brand Landing Page">
       </div>
-
+      <div class="field">
+        <label for="payLink" data-i18n="lblPay">Payment link (optional)</label>
+        <input id="payLink" type="url" autocomplete="off" placeholder="https://...">
+      </div>
       <div class="field" id="toneWrap">
-        <label id="lblTone">Tone</label>
-        <div class="chips" id="toneChips">
-          <button class="chip active" type="button" data-tone="friendly">Friendly</button>
+        <span class="field-label" id="lblTone" data-i18n="lblTone">Tone</span>
+        <div class="chips" id="toneChips" role="group" aria-labelledby="lblTone">
+          <button class="chip" type="button" data-tone="friendly">Friendly</button>
           <button class="chip" type="button" data-tone="neutral">Firm &amp; Polite</button>
+          <button class="chip" type="button" data-tone="routine">AR Routine</button>
           <button class="chip" type="button" data-tone="final">Final Reminder</button>
         </div>
+        <p class="tone-hint" id="toneHint"></p>
       </div>
     </section>
 
     <section class="card">
       <div id="seqControls">
-        <h2 class="card-title" id="seqTitle">Pick Follow-up Stage</h2>
-        <div class="stage-bar" id="stageChips">
+        <h2 class="card-title" data-i18n="seqTitle">Pick Follow-up Stage</h2>
+        <div class="stage-bar" id="stageChips" role="group" aria-label="Follow-up stage">
           <button class="chip" type="button" data-stage="d-3">D-3 · 3 Days Before</button>
           <button class="chip" type="button" data-stage="d+1">D+1 · 1 Day After</button>
-          <button class="chip" type="button" data-stage="3">Day 3</button>
-          <button class="chip active" type="button" data-stage="7">Day 7</button>
-          <button class="chip" type="button" data-stage="14">Day 14</button>
-          <button class="chip" type="button" data-stage="30">Day 30</button>
+          <button class="chip" type="button" data-stage="d+7">D+7 · 7 Days After</button>
+          <button class="chip" type="button" data-stage="d+14">D+14 · 14 Days After</button>
+          <button class="chip" type="button" data-stage="d+30">D+30 · 30 Days After</button>
         </div>
       </div>
 
       <div id="excuseControls" class="hidden">
-        <h2 class="card-title" id="excuseTitle">What did the client say?</h2>
-        <div class="stage-bar" id="excuseChips">
-          <button class="chip active" type="button" data-excuse="tight">Cash is tight</button>
+        <h2 class="card-title" data-i18n="excuseTitle">What did the client say?</h2>
+        <div class="stage-bar" id="excuseChips" role="group" aria-label="Client reply">
+          <button class="chip" type="button" data-excuse="tight">Cash is tight</button>
           <button class="chip" type="button" data-excuse="waiting">Waiting on my client</button>
           <button class="chip" type="button" data-excuse="missed">Didn't see invoice</button>
           <button class="chip" type="button" data-excuse="scope">Questioning scope</button>
         </div>
       </div>
 
-      <span class="badge ok" id="stageBadge">Gentle nudge · keeps relationship warm</span>
+      <span class="badge ok" id="stageBadge"></span>
 
       <div class="out-block">
-        <div class="out-label" id="lblSubject">Subject</div>
+        <div class="out-label" data-i18n="lblSubject">Subject</div>
         <div class="subject-text" id="outSubject"></div>
       </div>
 
       <div class="out-block">
-        <div class="out-label" id="lblBody">Email Body</div>
+        <div class="out-label" data-i18n="lblBody">Email Body</div>
         <div class="body-text" id="outBody"></div>
       </div>
 
-      <div class="actions">
-        <button class="btn secondary" id="copySubBtn" type="button">Copy Subject</button>
-        <button class="btn primary" id="copyAllBtn" type="button">Copy Full Email</button>
+      <div class="send-actions">
+        <a class="btn primary link-btn" id="gmailOpenBtn" href="https://mail.google.com/mail/?view=cm&amp;fs=1" target="_blank" rel="noopener" data-i18n="btnGmailOpen">Open in Gmail</a>
+        <a class="btn secondary link-btn" id="mailOpenBtn" href="mailto:" data-i18n="btnMailOpen">Open in Mail app</a>
       </div>
+      <div class="actions">
+        <button class="btn secondary" id="copySubBtn" type="button" data-i18n="copySub">Copy Subject</button>
+        <button class="btn primary" id="copyAllBtn" type="button" data-i18n="copyAll">Copy Full Email</button>
+      </div>
+      <button class="btn secondary wide-btn" id="composeIcsBtn" type="button" data-i18n="btnIcsCompose">Add reminders (.ics)</button>
+      <p class="compose-note hidden" id="composeDraftHint" data-i18n="composeDraftHint">Save this invoice to the tracker to log sends and reminders.</p>
+      <p class="board-msg" id="composeMsg" role="status" aria-live="polite"></p>
     </section>
   </div>
 
-  <p class="note" id="disclaimer">
+  <p class="note" data-i18n="disclaimer">
     Drafting helper only — not legal or debt-collection advice. Review before sending. Always avoid threatening language.
   </p>
+</div>
+
+<div class="modal-backdrop hidden" id="invoiceModal" role="dialog" aria-modal="true" aria-labelledby="invModalTitle">
+  <div class="modal" role="document">
+    <div class="modal-head">
+      <h2 class="modal-title" id="invModalTitle">Add invoice</h2>
+      <button class="modal-close" id="invClose" type="button" aria-label="Close">✕</button>
+    </div>
+    <div class="field-row">
+      <div class="field">
+        <label for="mClient" data-i18n="lblClient">Client name</label>
+        <input id="mClient" type="text" autocomplete="off" placeholder="Alex Rivera">
+      </div>
+      <div class="field">
+        <label for="mEmail" data-i18n="lblEmail">Client email</label>
+        <input id="mEmail" type="email" autocomplete="off" placeholder="client@example.com">
+      </div>
+    </div>
+    <div class="field-row">
+      <div class="field">
+        <label for="mNumber" data-i18n="lblInv">Invoice #</label>
+        <input id="mNumber" type="text" autocomplete="off" placeholder="INV-1042">
+      </div>
+      <div class="field">
+        <label for="mAmount" data-i18n="lblAmount">Amount ($)</label>
+        <input id="mAmount" type="text" inputmode="decimal" autocomplete="off" placeholder="1,250">
+      </div>
+    </div>
+    <div class="field-row">
+      <div class="field">
+        <label for="mDue" data-i18n="lblDue">Due date</label>
+        <input id="mDue" type="date">
+      </div>
+      <div class="field">
+        <label for="mProject" data-i18n="lblProj">Project / service</label>
+        <input id="mProject" type="text" autocomplete="off" placeholder="Brand Landing Page">
+      </div>
+    </div>
+    <div class="field">
+      <label for="mLink" data-i18n="lblPay">Payment link (optional)</label>
+      <input id="mLink" type="url" autocomplete="off" placeholder="https://...">
+    </div>
+    <p class="feedback-error" id="mError" role="alert"></p>
+    <div class="modal-actions">
+      <button class="btn secondary" id="invCancel" type="button" data-i18n="btnCancel">Cancel</button>
+      <button class="btn primary" id="invSave" type="button" data-i18n="btnSaveInvoice">Save invoice</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop hidden" id="proModal" role="dialog" aria-modal="true" aria-labelledby="proModalTitle">
+  <div class="modal" role="document">
+    <div class="modal-head">
+      <h2 class="modal-title" id="proModalTitle" data-i18n="proTitleModal">PoliteChase Pro — Coming soon</h2>
+      <button class="modal-close" id="proClose" type="button" aria-label="Close">✕</button>
+    </div>
+    <p class="modal-intro" data-i18n="proIntro">Auto-Send from Gmail &amp; Payment Tracking ($14/mo, planned). PoliteChase Pro will send your D-3 / D+1 / D+7 / D+14 / D+30 follow-ups straight from Gmail, stop automatically when a client replies, and track payments until the invoice is marked paid.</p>
+    <ul class="pro-list">
+      <li data-i18n="proB1">Sends the right stage on schedule, from your own Gmail</li>
+      <li data-i18n="proB2">Stops the sequence the moment a client replies</li>
+      <li data-i18n="proB3">Payment tracking that marks invoices paid automatically</li>
+      <li data-i18n="proB4">Works with Gmail, Google Calendar, and QuickBooks (planned)</li>
+    </ul>
+    <p class="pro-note" data-i18n="proNote">No payment is collected here. This is an interest check — if you would pay $14/mo for this, tell us and it moves up the list.</p>
+    <div class="feedback-actions">
+      <a class="btn primary link-btn" id="proIssueLink" href="https://github.com/bumritto/polite-chase/issues/new" target="_blank" rel="noopener" data-i18n="proIssue">Vote on GitHub (pre-filled Issue)</a>
+      <button class="btn secondary" id="proCopy" type="button" data-i18n="proCopy">Copy interest note</button>
+    </div>
+    <p class="feedback-status" id="proStatus" role="status" aria-live="polite"></p>
+  </div>
 </div>
 
 <div class="modal-backdrop hidden" id="feedbackModal" role="dialog" aria-modal="true" aria-labelledby="fbTitle">
@@ -602,539 +1016,1848 @@
 
 <script>
 (function () {
-  const FIELDS = ['clientName', 'yourName', 'invoiceNo', 'amount', 'project', 'payLink'];
-  const KEY_PREFIX = 'politeChase_v1_';
-  const STAGES = ['d-3', 'd+1', '3', '7', '14', '30'];
-  const ISSUE_BASE = 'https://github.com/bumritto/polite-chase/issues/new';
+  'use strict';
 
-  // Optional direct-send endpoint for the feedback widget (e.g. Formspree: 'https://formspree.io/f/xxxxxxx').
+  var STORE = 'politeChase_v2_';
+  var INV_PREFIX = STORE + 'inv_';
+  var SET_PREFIX = STORE + 'set_';
+  var DRAFT_PREFIX = STORE + 'draft_';
+  var STAGES = ['d-3', 'd+1', 'd+7', 'd+14', 'd+30'];
+  var STAGE_OFFSET = { 'd-3': -3, 'd+1': 1, 'd+7': 7, 'd+14': 14, 'd+30': 30 };
+  var STAGE_LABEL = { 'd-3': 'D-3', 'd+1': 'D+1', 'd+7': 'D+7', 'd+14': 'D+14', 'd+30': 'D+30' };
+  var STAGE_WINDOW = {
+    'd-3': '3 days before due',
+    'd+1': '1 day after due',
+    'd+7': '7 days after due',
+    'd+14': '14 days after due',
+    'd+30': '30 days after due'
+  };
+  var TONES = ['friendly', 'neutral', 'routine', 'final'];
+  var EXCUSES = ['tight', 'waiting', 'missed', 'scope'];
+  var STATUSES = ['pending', 'sent', 'paid'];
+  var ISSUE_BASE = 'https://github.com/bumritto/polite-chase/issues/new';
+  var LIVE_URL = 'https://bumritto.github.io/polite-chase/';
+  // Optional direct-send endpoint for the feedback widget (e.g. Formspree).
   // Leave '' to hide the send button. No personal email address is embedded in this page.
-  const FEEDBACK_ENDPOINT = '';
+  var FEEDBACK_ENDPOINT = '';
+  var MAX_INVOICES = 500;
+  var DRAFT_FIELDS = ['clientName', 'clientEmail', 'invoiceNo', 'amount', 'dueDate', 'project', 'payLink'];
+  var DRAFT_DEFAULTS = {
+    clientName: 'Alex Rivera',
+    clientEmail: 'alex@example.com',
+    invoiceNo: 'INV-204',
+    amount: '1,250',
+    dueDate: '',
+    project: 'Brand Landing Page',
+    payLink: 'https://pay.example.com/inv-204'
+  };
+  var EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-  const T = {
-    subtitle: 'Get paid without sounding like the annoying guy.',
-    tabSeq: 'Follow-up Sequence',
-    tabExcuse: 'Reply to Excuse',
-    detailsTitle: 'Invoice Details',
-    lblClient: 'Client Name',
-    lblYou: 'Your Name',
-    lblInv: 'Invoice #',
-    lblAmt: 'Amount',
-    lblProj: 'Project / Service',
-    lblPay: 'Payment Link (optional)',
-    lblTone: 'Tone',
-    seqTitle: 'Pick Follow-up Stage',
-    excuseTitle: 'What did the client say?',
-    lblSubject: 'Subject',
-    lblBody: 'Email Body',
-    copySub: 'Copy Subject',
-    copyAll: 'Copy Full Email',
-    copied: 'Copied!',
-    disclaimer: 'Drafting helper only — not legal or debt-collection advice. Review before sending. Always avoid threatening language.',
-    tones: { friendly: 'Friendly', neutral: 'Firm & Polite', final: 'Final Reminder' },
-    stageNames: {
-      'd-3': 'D-3 · 3 Days Before',
-      'd+1': 'D+1 · 1 Day After',
-      '3': 'Day 3',
-      '7': 'Day 7',
-      '14': 'Day 14',
-      '30': 'Day 30'
+  var I18N = {
+    en: {
+      subtitle: 'Get paid without sounding like the annoying guy.',
+      feedback: 'Feedback',
+      proLead: 'Coming soon:',
+      proTitle: 'Auto-Send from Gmail & Payment Tracking',
+      proPrice: '($14/mo)',
+      proBtn: 'Early access',
+      proTitleModal: 'PoliteChase Pro — Coming soon',
+      proIntro: 'Auto-Send from Gmail & Payment Tracking ($14/mo, planned). PoliteChase Pro will send your D-3 / D+1 / D+7 / D+14 / D+30 follow-ups straight from Gmail, stop automatically when a client replies, and track payments until the invoice is marked paid.',
+      proB1: 'Sends the right stage on schedule, from your own Gmail',
+      proB2: 'Stops the sequence the moment a client replies',
+      proB3: 'Payment tracking that marks invoices paid automatically',
+      proB4: 'Works with Gmail, Google Calendar, and QuickBooks (planned)',
+      proNote: 'No payment is collected here. This is an interest check — if you would pay $14/mo for this, tell us and it moves up the list.',
+      proIssue: 'Vote on GitHub (pre-filled Issue)',
+      proCopy: 'Copy interest note',
+      proClose: 'Close',
+      statOutstanding: 'Outstanding',
+      statToday: 'Send today',
+      statOverdue: 'Overdue',
+      statCollected: 'Collected',
+      trackerTitle: 'Invoice Tracker',
+      trackerHint: 'Saved in this browser only — nothing leaves your device. One-tap Gmail / Mail buttons use the recommended stage and your selected tone.',
+      addInvoice: 'Add invoice',
+      loadSamples: 'Load samples',
+      backupJson: 'Backup JSON',
+      restoreJson: 'Restore JSON',
+      allIcs: 'All reminders (.ics)',
+      emptyBoard: 'No invoices yet. Add one, or load sample invoices to try the tracker.',
+      msgSamplesLoaded: '{n} sample invoices loaded.',
+      msgSamplesAlready: 'Sample invoices are already loaded.',
+      msgRestoreBad: 'That file is not a valid PoliteChase backup.',
+      msgRestoreEmpty: 'No invoices were found in that file.',
+      msgRestoreDone: '{n} invoices restored.',
+      msgRestorePartial: '{n} restored, {m} skipped (invalid).',
+      msgBackupDone: 'Backup downloaded — keep it somewhere safe.',
+      msgIcsDone: '{n} reminders added to the calendar file.',
+      msgIcsNone: 'No upcoming reminders to add.',
+      msgIcsNeedDue: 'Add a due date first.',
+      msgIcsPast: 'All reminders for this invoice are already in the past.',
+      msgDeleted: 'Invoice deleted.',
+      statusPending: 'Pending',
+      statusSent: 'Sent',
+      statusPaid: 'Paid',
+      lastSent: 'Last sent',
+      notSent: 'Not sent yet',
+      btnGmail: 'Gmail',
+      btnMail: 'Mail app',
+      btnIcs: '.ics',
+      btnEdit: 'Edit',
+      btnDelete: 'Delete',
+      btnConfirmDelete: 'Confirm delete',
+      ariaOpenGmail: 'Open in Gmail',
+      ariaOpenMail: 'Open in Mail app',
+      ariaIcs: 'Download .ics calendar reminders',
+      ariaEdit: 'Edit invoice',
+      ariaSelect: 'Load this invoice into the composer',
+      metaDue: 'Due {date}',
+      relOverdueOne: '1 day overdue',
+      relOverdue: '{n} days overdue',
+      relDueToday: 'due today',
+      relDueTomorrow: 'due tomorrow',
+      relDueIn: 'due in {n} days',
+      badgePaid: 'Paid · collected',
+      badgeNoDue: 'No due date',
+      badgeUpcoming: 'Next: {stage} in {n} days',
+      badgeUpcomingOne: 'Next: {stage} tomorrow',
+      badgeWaiting: 'Next: {stage} in {n} days',
+      badgeWaitingOne: 'Next: {stage} tomorrow',
+      badgeDone: 'D+30 sent · awaiting payment',
+      badgeDueToday: 'Send today · {stage}',
+      badgeDueLateOne: 'Send now · {stage} (1 day late)',
+      badgeDueLate: 'Send now · {stage} ({n} days late)',
+      composeEditing: 'Editing {number} · {client} — changes save automatically.',
+      composeDraft: 'New draft — not saved to the tracker yet.',
+      btnNewDraft: 'New draft',
+      btnSaveToTracker: 'Save to tracker',
+      composeDraftHint: 'Save this invoice to the tracker to log sends and reminders.',
+      invModalAdd: 'Add invoice',
+      invModalEdit: 'Edit invoice',
+      lblClient: 'Client name',
+      lblEmail: 'Client email',
+      lblInv: 'Invoice #',
+      lblAmount: 'Amount ($)',
+      lblDue: 'Due date',
+      lblProj: 'Project / service',
+      lblPay: 'Payment link (optional)',
+      lblYou: 'Your name',
+      lblTone: 'Tone',
+      btnCancel: 'Cancel',
+      btnSaveInvoice: 'Save invoice',
+      errClient: 'Enter the client name.',
+      errNumber: 'Enter an invoice number.',
+      errAmount: 'Enter an amount greater than 0.',
+      errDue: 'Pick a due date.',
+      errEmail: 'Enter a valid email, or leave it blank.',
+      errLink: 'Payment link must start with http:// or https://.',
+      errLimit: 'Too many invoices saved (max {n}).',
+      tabSeq: 'Follow-up Sequence',
+      tabExcuse: 'Reply to Excuse',
+      detailsTitle: 'Invoice Details',
+      seqTitle: 'Pick Follow-up Stage',
+      excuseTitle: 'What did the client say?',
+      lblSubject: 'Subject',
+      lblBody: 'Email Body',
+      copySub: 'Copy Subject',
+      copyAll: 'Copy Full Email',
+      copied: 'Copied!',
+      copyFallback: 'Selected — copy!',
+      btnGmailOpen: 'Open in Gmail',
+      btnMailOpen: 'Open in Mail app',
+      btnIcsCompose: 'Add reminders (.ics)',
+      tones: { friendly: 'Friendly', neutral: 'Firm & Polite', routine: 'AR Routine', final: 'Final Reminder' },
+      toneHints: {
+        friendly: 'Warm, low-pressure nudge.',
+        neutral: 'Clear and businesslike.',
+        routine: 'System-style tone: Accounts Receivable / Automated billing courtesy — a routine notice, not a personal chase.',
+        final: 'Last polite reminder before pausing work.'
+      },
+      stageNames: {
+        'd-3': 'D-3 · 3 Days Before',
+        'd+1': 'D+1 · 1 Day After',
+        'd+7': 'D+7 · 7 Days After',
+        'd+14': 'D+14 · 14 Days After',
+        'd+30': 'D+30 · 30 Days After'
+      },
+      excuses: {
+        tight: 'Cash is tight',
+        waiting: 'Waiting on my client',
+        missed: 'Didn\'t see invoice',
+        scope: 'Questioning scope'
+      },
+      badges: {
+        'd-3': 'Pre-due check-in · low pressure',
+        'd+1': 'Light day-after nudge · checks it landed',
+        'd+1short': 'Two-sentence nudge · light and easy to answer',
+        'd+7': 'Asks for a firm date · standard follow-up',
+        'd+14': 'Pauses new work politely · clear boundary',
+        'd+30': '30-day final polite notice · non-threatening',
+        routine: 'Automated billing courtesy · routine, not personal',
+        e_tight: 'Offers a payment plan · stays calm',
+        e_waiting: 'Separates your due date from theirs',
+        e_missed: 'Quick resend · frictionless',
+        e_scope: 'Isolates disputed line items'
+      },
+      disclaimer: 'Drafting helper only — not legal or debt-collection advice. Review before sending. Always avoid threatening language.',
+      fbTitle: 'Send Feedback',
+      fbIntro: 'Found a bug or have an idea? Write a quick note below. Nothing from your invoices is attached — only the tab, stage, tone, and time.',
+      fbClose: 'Close',
+      fbCatLabel: 'Category',
+      fbCats: { bug: 'Bug', feature: 'Feature Idea', tone: 'Tone / Template', other: 'Other' },
+      fbMsgLabel: 'Message',
+      fbMsgPlaceholder: 'What happened, or what would help?',
+      fbEmailLabel: 'Reply email (optional)',
+      fbEmailPlaceholder: 'you@example.com',
+      fbContextLabel: 'Auto-included context (no invoice details):',
+      fbIssue: 'Open pre-filled GitHub Issue',
+      fbCopy: 'Copy feedback',
+      fbSend: 'Send feedback',
+      fbSent: 'Sent — thank you!',
+      fbSendFail: 'Could not send. Please copy the feedback or open a GitHub Issue instead.',
+      fbNeedMsg: 'Please write a short message first.',
+      fbIssueHint: 'Opening a GitHub Issue needs a free GitHub account. Copy works for any channel.'
     },
-    excuses: {
-      tight: 'Cash is tight',
-      waiting: 'Waiting on my client',
-      missed: "Didn't see invoice",
-      scope: 'Questioning scope'
-    },
-    feedback: 'Feedback',
-    fbTitle: 'Send Feedback',
-    fbIntro: 'Found a bug or have an idea? Write a quick note below. Nothing from your invoice details is attached — only the stage, tone, and time.',
-    fbClose: 'Close',
-    fbCatLabel: 'Category',
-    fbCats: { bug: 'Bug', feature: 'Feature Idea', tone: 'Tone / Template', other: 'Other' },
-    fbMsgLabel: 'Message',
-    fbMsgPlaceholder: 'What happened, or what would help?',
-    fbEmailLabel: 'Reply email (optional)',
-    fbEmailPlaceholder: 'you@example.com',
-    fbContextLabel: 'Auto-included context (no invoice details):',
-    fbIssue: 'Open pre-filled GitHub Issue',
-    fbCopy: 'Copy feedback',
-    fbSend: 'Send feedback',
-    fbSent: 'Sent — thank you!',
-    fbSendFail: 'Could not send. Please copy the feedback or open a GitHub Issue instead.',
-    fbNeedMsg: 'Please write a short message first.',
-    fbIssueHint: 'Opening a GitHub Issue needs a free GitHub account. Copy works for any channel.'
+
   };
 
-  let state = {
-    mode: sessionStorage.getItem('pc_mode') || 'seq',
-    tone: localStorage.getItem(KEY_PREFIX + 'tone') || 'friendly',
-    stage: localStorage.getItem(KEY_PREFIX + 'stage') || '7',
-    excuse: localStorage.getItem(KEY_PREFIX + 'excuse') || 'tight',
+  var state = {
+    mode: sessionStorage.getItem('pc2_mode') || 'seq',
+    lang: 'en',
+    tone: localStorage.getItem(SET_PREFIX + 'tone') || 'friendly',
+    stage: localStorage.getItem(SET_PREFIX + 'stage') || 'd+1',
+    excuse: localStorage.getItem(SET_PREFIX + 'excuse') || 'tight',
+    you: localStorage.getItem(SET_PREFIX + 'you') || 'Sam Park',
+    selectedId: localStorage.getItem(SET_PREFIX + 'selected') || '',
     fbCat: 'bug'
   };
-  if (STAGES.indexOf(state.stage) === -1) state.stage = '7';
 
-  FIELDS.forEach(id => {
-    const saved = localStorage.getItem(KEY_PREFIX + id);
-    if (saved !== null) {
-      document.getElementById(id).value = saved;
+  // ---------- tiny helpers ----------
+
+  function byId(id) { return document.getElementById(id); }
+
+  function pad2(n) { return (n < 10 ? '0' : '') + n; }
+
+  function tr(key, vars) {
+    var t = I18N[state.lang] || I18N.en;
+    var s = (typeof t[key] === 'string') ? t[key] : ((typeof I18N.en[key] === 'string') ? I18N.en[key] : key);
+    if (vars) {
+      s = s.replace(/\{(\w+)\}/g, function (m, k) {
+        return (vars[k] !== undefined && vars[k] !== null) ? String(vars[k]) : m;
+      });
     }
-  });
+    return s;
+  }
 
-  function v(id, fallback) {
-    const val = document.getElementById(id).value.trim();
-    return val || fallback;
+  function loadInvoices() {
+    var list = [];
+    try {
+      for (var i = 0; i < localStorage.length; i++) {
+        var k = localStorage.key(i);
+        if (!k || k.indexOf(INV_PREFIX) !== 0) continue;
+        var id = k.slice(INV_PREFIX.length);
+        var raw = null;
+        try { raw = JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { raw = null; }
+        if (raw && typeof raw === 'object') list.push(normalizeInvoice(raw, id));
+      }
+    } catch (e) {}
+    return list;
+  }
+
+  function getInvoice(id) {
+    if (!id) return null;
+    var raw = null;
+    try { raw = JSON.parse(localStorage.getItem(INV_PREFIX + id) || 'null'); } catch (e) { raw = null; }
+    if (!raw || typeof raw !== 'object') return null;
+    return normalizeInvoice(raw, id);
+  }
+
+  function saveInvoice(inv) {
+    try { localStorage.setItem(INV_PREFIX + inv.id, JSON.stringify(inv)); } catch (e) {}
+  }
+
+  function newId() {
+    return 'inv' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+  }
+
+  function cleanEmail(v) {
+    return typeof v === 'string' ? v.replace(/[\r\n\t<>]/g, '').trim().slice(0, 254) : '';
+  }
+
+  function safeUrl(v) {
+    if (typeof v !== 'string') return '';
+    var s = v.trim();
+    if (!s) return '';
+    try {
+      var u = new URL(s);
+      if (u.protocol === 'http:' || u.protocol === 'https:') return u.href.slice(0, 500);
+    } catch (e) {}
+    return '';
+  }
+
+  function isValidDateStr(s) {
+    if (typeof s !== 'string') return false;
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s);
+    if (!m) return false;
+    var y = +m[1], mo = +m[2], d = +m[3];
+    var dt = new Date(Date.UTC(y, mo - 1, d));
+    return dt.getUTCFullYear() === y && dt.getUTCMonth() === mo - 1 && dt.getUTCDate() === d;
+  }
+
+  function isoToDay(iso) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || '');
+    if (!m) return null;
+    return Math.round(Date.UTC(+m[1], +m[2] - 1, +m[3]) / 86400000);
+  }
+
+  function dayToIso(n) {
+    var d = new Date(n * 86400000);
+    return d.getUTCFullYear() + '-' + pad2(d.getUTCMonth() + 1) + '-' + pad2(d.getUTCDate());
+  }
+
+  function todayDay() {
+    var n = new Date();
+    return Math.round(Date.UTC(n.getFullYear(), n.getMonth(), n.getDate()) / 86400000);
+  }
+
+  function todayIso() {
+    var n = new Date();
+    return n.getFullYear() + '-' + pad2(n.getMonth() + 1) + '-' + pad2(n.getDate());
+  }
+
+  function overdueDays(dueIso) {
+    var d = isoToDay(dueIso);
+    if (d === null) return null;
+    return todayDay() - d;
+  }
+
+  function normalizeInvoice(raw, fallbackId) {
+    var o = (raw && typeof raw === 'object') ? raw : {};
+    function str(v, max) {
+      if (typeof v === 'string') return v.slice(0, max);
+      if (typeof v === 'number' && isFinite(v)) return String(v).slice(0, max);
+      return '';
+    }
+    var amount = Number(o.amount);
+    if (!isFinite(amount) || amount < 0) amount = 0;
+    amount = Math.round(amount * 100) / 100;
+    var due = (typeof o.due === 'string' && isValidDateStr(o.due)) ? o.due : '';
+    var status = STATUSES.indexOf(o.status) !== -1 ? o.status : 'pending';
+    var lastStage = STAGES.indexOf(o.lastStage) !== -1 ? o.lastStage : '';
+    var history = [];
+    if (Object.prototype.toString.call(o.history) === '[object Array]') {
+      o.history.slice(0, 50).forEach(function (h) {
+        if (h && STAGES.indexOf(h.stage) !== -1 && typeof h.at === 'string') {
+          history.push({ stage: h.stage, at: h.at.slice(0, 40) });
+        }
+      });
+    }
+    var id = (typeof o.id === 'string' && /^[A-Za-z0-9_-]{1,64}$/.test(o.id)) ? o.id : (fallbackId || newId());
+    return {
+      id: id,
+      client: str(o.client, 120),
+      email: cleanEmail(o.email),
+      number: str(o.number, 60),
+      amount: amount,
+      due: due,
+      link: safeUrl(o.link),
+      project: str(o.project, 160),
+      status: status,
+      lastStage: lastStage,
+      lastSentAt: typeof o.lastSentAt === 'string' ? o.lastSentAt.slice(0, 40) : '',
+      history: history,
+      createdAt: typeof o.createdAt === 'string' ? o.createdAt.slice(0, 40) : new Date().toISOString(),
+      paidAt: typeof o.paidAt === 'string' ? o.paidAt.slice(0, 40) : ''
+    };
+  }
+
+  function parseAmount(text) {
+    if (typeof text === 'number') return (isFinite(text) && text >= 0) ? text : 0;
+    var cleaned = String(text == null ? '' : text).replace(/[^0-9.]/g, '');
+    var firstDot = cleaned.indexOf('.');
+    if (firstDot !== -1) {
+      cleaned = cleaned.slice(0, firstDot + 1) + cleaned.slice(firstDot + 1).replace(/\./g, '');
+    }
+    var v = parseFloat(cleaned);
+    return (isFinite(v) && v >= 0) ? v : 0;
+  }
+
+  function fmtMoney(n) {
+    var v = Number(n);
+    if (!isFinite(v) || v < 0) v = 0;
+    v = Math.round(v * 100) / 100;
+    var cents = Math.round(v * 100) % 100;
+    try {
+      return '$' + v.toLocaleString('en-US', { minimumFractionDigits: cents ? 2 : 0, maximumFractionDigits: 2 });
+    } catch (e) {
+      return '$' + v;
+    }
+  }
+
+  function fmtAmountInput(v) {
+    var n = Number(v) || 0;
+    try { return n.toLocaleString('en-US', { maximumFractionDigits: 2 }); } catch (e) { return String(n); }
+  }
+
+  function fmtDateLong(iso) {
+    if (!iso) return '';
+    var d = new Date(String(iso).length === 10 ? iso + 'T00:00:00' : iso);
+    if (isNaN(d.getTime())) return '';
+    try {
+      return new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', year: 'numeric' }).format(d);
+    } catch (e) { return String(iso).slice(0, 10); }
+  }
+
+  function fmtDateShort(isoOrTs) {
+    if (!isoOrTs) return '';
+    var d = new Date(String(isoOrTs).length === 10 ? isoOrTs + 'T00:00:00' : isoOrTs);
+    if (isNaN(d.getTime())) return '';
+    try {
+      return new Intl.DateTimeFormat(state.lang === 'ko' ? 'ko-KR' : 'en-US', { month: 'short', day: 'numeric' }).format(d);
+    } catch (e) { return String(isoOrTs).slice(0, 10); }
+  }
+
+  // ---------- stage logic ----------
+
+  function stageStatus(inv) {
+    if (inv.status === 'paid') return { state: 'paid', stage: '', nextStage: '', nextIn: 0, late: 0 };
+    var dueDay = isoToDay(inv.due);
+    if (dueDay === null) return { state: 'nodue', stage: '', nextStage: '', nextIn: 0, late: 0 };
+    var today = todayDay();
+    var passedIdx = -1;
+    for (var i = 0; i < STAGES.length; i++) {
+      var mDay = dueDay + STAGE_OFFSET[STAGES[i]];
+      if (today >= mDay) passedIdx = i;
+    }
+    var sentRank = inv.lastStage ? STAGES.indexOf(inv.lastStage) : -1;
+    if (passedIdx < 0) {
+      var nextKey = STAGES[0];
+      return { state: 'upcoming', stage: '', nextStage: nextKey, nextIn: (dueDay + STAGE_OFFSET[nextKey]) - today, late: 0 };
+    }
+    var pKey = STAGES[passedIdx];
+    var daysSince = today - (dueDay + STAGE_OFFSET[pKey]);
+    if (sentRank >= passedIdx) {
+      if (passedIdx === STAGES.length - 1) return { state: 'done', stage: pKey, nextStage: '', nextIn: 0, late: 0 };
+      var nKey = STAGES[passedIdx + 1];
+      return { state: 'waiting', stage: pKey, nextStage: nKey, nextIn: (dueDay + STAGE_OFFSET[nKey]) - today, late: 0 };
+    }
+    return { state: 'due', stage: pKey, nextStage: '', nextIn: 0, late: daysSince };
+  }
+
+  function recommendedStage(inv, st) {
+    if (!st) st = stageStatus(inv);
+    if (st.state === 'due') return st.stage;
+    if (st.state === 'upcoming' || st.state === 'waiting') return st.nextStage || 'd+1';
+    if (st.state === 'done') return 'd+30';
+    if (st.state === 'paid') return inv.lastStage || 'd+1';
+    return 'd+1';
+  }
+
+  function relDueText(inv) {
+    if (!inv.due) return '';
+    var od = overdueDays(inv.due);
+    if (od === null) return '';
+    if (od === 1) return tr('relOverdueOne');
+    if (od > 1) return tr('relOverdue', { n: od });
+    if (od === 0) return tr('relDueToday');
+    if (od === -1) return tr('relDueTomorrow');
+    return tr('relDueIn', { n: -od });
+  }
+
+  function metaText(inv) {
+    var parts = [];
+    parts.push(inv.number || '—');
+    if (inv.due) {
+      parts.push(tr('metaDue', { date: fmtDateLong(inv.due) }));
+      var rel = relDueText(inv);
+      if (rel) parts.push(rel);
+    } else {
+      parts.push(tr('badgeNoDue'));
+    }
+    return parts.join(' · ');
+  }
+
+  function stageBadgeInfo(inv, st) {
+    if (st.state === 'paid') return { cls: 'ok', text: tr('badgePaid') };
+    if (st.state === 'nodue') return { cls: 'warn', text: tr('badgeNoDue') };
+    if (st.state === 'upcoming') {
+      var label = STAGE_LABEL[st.nextStage];
+      return { cls: 'ok', text: st.nextIn === 1 ? tr('badgeUpcomingOne', { stage: label }) : tr('badgeUpcoming', { stage: label, n: st.nextIn }) };
+    }
+    if (st.state === 'waiting') {
+      var label2 = STAGE_LABEL[st.nextStage];
+      return { cls: 'ok', text: st.nextIn === 1 ? tr('badgeWaitingOne', { stage: label2 }) : tr('badgeWaiting', { stage: label2, n: st.nextIn }) };
+    }
+    if (st.state === 'done') return { cls: 'ok', text: tr('badgeDone') };
+    var lab = STAGE_LABEL[st.stage];
+    if (st.late === 0) return { cls: 'accent', text: tr('badgeDueToday', { stage: lab }) };
+    if (st.late === 1) return { cls: 'accent', text: tr('badgeDueLateOne', { stage: lab }) };
+    return { cls: 'accent', text: tr('badgeDueLate', { stage: lab, n: st.late }) };
+  }
+
+  // ---------- email builder ----------
+
+  function timingFrom(dueIso, stageKey) {
+    var ov = overdueDays(dueIso);
+    if (ov === null) ov = STAGE_OFFSET[stageKey];
+    var dueText, wasDue, pastDue, shortDue;
+    if (ov < 0) {
+      var n = -ov;
+      dueText = (n === 1) ? 'is due tomorrow' : 'is due in ' + n + ' days';
+      shortDue = (n === 1) ? 'due tomorrow' : 'due in ' + n + ' days';
+      wasDue = dueText;
+      pastDue = dueText;
+    } else if (ov === 0) {
+      dueText = 'is due today';
+      wasDue = 'is due today';
+      pastDue = 'is due today';
+      shortDue = 'due today';
+    } else if (ov === 1) {
+      dueText = 'was due yesterday';
+      wasDue = 'was due yesterday';
+      pastDue = 'is 1 day past due';
+      shortDue = 'was due yesterday';
+    } else {
+      dueText = 'was due ' + ov + ' days ago';
+      wasDue = 'was due ' + ov + ' days ago';
+      pastDue = 'is ' + ov + ' days past due';
+      shortDue = ov + ' days past due';
+    }
+    return { ov: ov, dueText: dueText, wasDue: wasDue, pastDue: pastDue, shortDue: shortDue };
+  }
+
+  function stageBadge(stageKey, toneKey, tk) {
+    var b = (tk && tk.badges) ? tk.badges : I18N.en.badges;
+    var cls = stageKey === 'd+30' ? 'bad' : (stageKey === 'd+14' ? 'warn' : 'ok');
+    if (toneKey === 'routine') return [cls, b.routine];
+    if (stageKey === 'd+1' && toneKey === 'friendly') return [cls, b['d+1short']];
+    return [cls, b[stageKey]];
+  }
+
+  function buildEmailFrom(data, stageKey, toneKey, mode, excuseKey, lang) {
+    var tk = I18N[lang] || I18N.en;
+    if (TONES.indexOf(toneKey) === -1) toneKey = 'friendly';
+    var client = (data.clientName || '').trim();
+    var first = client ? client.split(/\s+/)[0] : 'there';
+    var you = (data.you || '').trim() || 'Your Name';
+    var inv = (data.invoiceNo || '').trim() || 'INV-001';
+    var amt = fmtMoney(data.amount);
+    var proj = (data.project || '').trim() || 'our recent project';
+    var link = safeUrl(data.payLink || '');
+    var linkLine = link ? '\n\nPayment link: ' + link : '';
+    var to = cleanEmail(data.clientEmail || '');
+
+    if (mode === 'excuse') {
+      var ebadges = tk.badges || I18N.en.badges;
+      if (excuseKey === 'waiting') {
+        return {
+          to: to,
+          badge: ['warn', ebadges.e_waiting],
+          subject: 'Re: Invoice ' + inv + ' (' + amt + ') — payment timeline',
+          body: 'Hi ' + first + ',\n\nI appreciate the update. That said, since my agreement is directly with your team and ' + proj + ' has already been delivered, I\'m unable to tie settlement of invoice ' + inv + ' (' + amt + ') to a third-party payout.\n\nCould you share a firm payment date from your side this week? If splitting it helps keep things moving, I\'m happy to discuss a short two-part schedule.' + linkLine + '\n\nThanks for helping wrap this up,\n' + you
+        };
+      }
+      if (excuseKey === 'missed') {
+        return {
+          to: to,
+          badge: ['ok', ebadges.e_missed],
+          subject: 'Invoice ' + inv + ' (' + amt + ') — resent for easy reference',
+          body: 'Hi ' + first + ',\n\nNo worries at all — inboxes get crowded fast! Here are the details for invoice ' + inv + ' (' + amt + ') covering ' + proj + ' so you can process it easily.' + linkLine + '\n\nPlease let me know once it\'s queued up on your end. Thanks!\n\nBest,\n' + you
+        };
+      }
+      if (excuseKey === 'scope') {
+        return {
+          to: to,
+          badge: ['warn', ebadges.e_scope],
+          subject: 'Re: Invoice ' + inv + ' — clarifying ' + proj + ' scope',
+          body: 'Hi ' + first + ',\n\nHappy to walk through any questions on ' + proj + '. Let\'s hop on a quick note here so everything stays clear — which specific line item on invoice ' + inv + ' (' + amt + ') would you like me to clarify?\n\nIn the meantime, if the undisputed portion is ready to go, clearing that helps keep our account current while we sort out the rest.' + linkLine + '\n\nLooking forward to your reply,\n' + you
+        };
+      }
+      return {
+        to: to,
+        badge: ['warn', ebadges.e_tight],
+        subject: 'Re: Invoice ' + inv + ' (' + amt + ') — flexible payment option',
+        body: 'Hi ' + first + ',\n\nThanks for being upfront with me — I completely understand cash flow can get bumpy.\n\nTo make this easier on your end, we could split ' + amt + ' for ' + proj + ' into two scheduled payments (50% this week and 50% in 14 days). Would that work for you?' + linkLine + '\n\nLet me know what dates look realistic and I\'ll confirm right away.\n\nBest,\n' + you
+      };
+    }
+
+    var tm = timingFrom(data.dueDate || '', stageKey);
+    var badge = stageBadge(stageKey, toneKey, tk);
+
+    if (stageKey === 'd-3') {
+      var sub3 = {
+        friendly: 'Heads-up: Invoice ' + inv + ' (' + amt + ') ' + tm.shortDue,
+        neutral: 'Invoice ' + inv + ' (' + amt + ') — ' + tm.shortDue,
+        routine: 'Accounts Receivable courtesy: Invoice ' + inv + ' (' + amt + ') ' + tm.shortDue,
+        final: 'Upcoming due date: Invoice ' + inv + ' (' + amt + ')'
+      };
+      var b3 = {
+        friendly: 'Hi ' + first + ',\n\nQuick heads-up before the due date: invoice ' + inv + ' (' + amt + ') for ' + proj + ' ' + tm.dueText + '.\n\nIf your accounts team needs anything from me to get it processed — an invoice copy, a PO reference, or the payment details — just reply and I\'ll send it right over. No action needed if it\'s already set.' + linkLine + '\n\nThanks as always,\n' + you,
+        neutral: 'Hi ' + first + ',\n\nA quick note ahead of the due date: invoice ' + inv + ' (' + amt + ') for ' + proj + ' ' + tm.dueText + '.\n\nPlease let me know if your accounts team needs anything further (invoice copy, banking details, or a PO reference) so payment is ready by the due date.' + linkLine + '\n\nThank you,\n' + you,
+        routine: 'Hi ' + first + ',\n\nThis is an automated accounts receivable courtesy reminder from ' + you + '. Invoice ' + inv + ' (' + amt + ') for ' + proj + ' ' + tm.dueText + '.\n\nNo action is needed if payment is already queued. If an invoice copy, PO reference, or payment details would help your accounts team, reply to this message and it will be sent right over.' + linkLine + '\n\nThank you,\n' + you + '\nAccounts Receivable',
+        final: 'Hi ' + first + ',\n\nThis is a routine confirmation that invoice ' + inv + ' (' + amt + ') for ' + proj + ' ' + tm.dueText + '.\n\nCould you confirm that payment is scheduled for the due date and that nothing is missing on your side?' + linkLine + '\n\nThank you,\n' + you
+      };
+      return { to: to, subject: sub3[toneKey], body: b3[toneKey], badge: badge };
+    }
+
+    if (stageKey === 'd+1') {
+      if (toneKey === 'friendly') {
+        // Two-sentence default (r/smallbusiness tip): short, low-effort to answer.
+        return {
+          to: to,
+          subject: 'Invoice ' + inv + ' (' + amt + ') — quick check-in',
+          body: 'Hi ' + first + ', invoice ' + inv + ' ' + tm.wasDue + '. Could you let me know when it\'s scheduled for payment?' + linkLine + '\n\n' + you,
+          badge: badge
+        };
+      }
+      var sub1 = {
+        neutral: 'Invoice ' + inv + ' (' + amt + ') — ' + tm.shortDue,
+        routine: 'Automated billing courtesy: Invoice ' + inv + ' (' + amt + ') — ' + tm.shortDue,
+        final: 'Invoice ' + inv + ' (' + amt + ') — ' + tm.shortDue
+      };
+      var b1 = {
+        neutral: 'Hi ' + first + ',\n\nA quick note that invoice ' + inv + ' (' + amt + ') for ' + proj + ' ' + tm.wasDue + '. It may already be in your queue — I just wanted to confirm this reached the right person and didn\'t get lost along the way.\n\nCould you reply to confirm it has been received?' + linkLine + '\n\nThank you,\n' + you,
+        routine: 'Hi ' + first + ',\n\nThis is an automated billing courtesy notice from ' + you + ' for invoice ' + inv + ' (' + amt + ') for ' + proj + ', which ' + tm.pastDue + '.\n\nNo action is needed if payment is already scheduled. Otherwise, please reply with the expected payment date so the accounts receivable record can be updated.' + linkLine + '\n\nThank you,\n' + you + '\nAccounts Receivable',
+        final: 'Hi ' + first + ',\n\nFollowing up that invoice ' + inv + ' (' + amt + ') for ' + proj + ' ' + tm.wasDue + '. As I haven\'t received a confirmation yet, could you check that it landed on your side and let me know once payment is scheduled?' + linkLine + '\n\nRegards,\n' + you
+      };
+      return { to: to, subject: sub1[toneKey], body: b1[toneKey], badge: badge };
+    }
+
+    if (stageKey === 'd+7') {
+      var sub7 = {
+        friendly: 'Follow-up: Invoice ' + inv + ' (' + amt + ') — ' + tm.shortDue,
+        neutral: 'Follow-up: Invoice ' + inv + ' (' + amt + ') — ' + tm.shortDue,
+        routine: 'Accounts Receivable: Invoice ' + inv + ' (' + amt + ') — ' + tm.shortDue,
+        final: 'Follow-up: Invoice ' + inv + ' (' + amt + ') — ' + tm.shortDue
+      };
+      var b7 = {
+        friendly: 'Hi ' + first + ',\n\nChecking back in on invoice ' + inv + ' (' + amt + ') for ' + proj + ', which ' + tm.pastDue + '. I know schedules get hectic, so I wanted to make sure you still have everything you need to process it.' + linkLine + '\n\nA quick reply with an expected payment date would be super helpful.\n\nWarmly,\n' + you,
+        neutral: 'Hi ' + first + ',\n\nFollowing up again on invoice ' + inv + ' (' + amt + ') for ' + proj + ' — it ' + tm.pastDue + '.\n\nPlease let me know the exact date payment will be processed so I can update my records.' + linkLine + '\n\nThank you,\n' + you,
+        routine: 'Hi ' + first + ',\n\nThis is an automated accounts receivable reminder from ' + you + ': invoice ' + inv + ' (' + amt + ') for ' + proj + ' ' + tm.pastDue + '.\n\nPlease reply with the expected payment date so this account can be marked as scheduled. If payment has already been sent, a quick note with the payment reference is all that\'s needed.' + linkLine + '\n\nThank you,\n' + you + '\nAccounts Receivable',
+        final: 'Hi ' + first + ',\n\nInvoice ' + inv + ' (' + amt + ') for ' + proj + ' ' + tm.pastDue + ' with no payment confirmation yet. Please process this balance promptly and reply today with the payment date.' + linkLine + '\n\nBest,\n' + you
+      };
+      return { to: to, subject: sub7[toneKey], body: b7[toneKey], badge: badge };
+    }
+
+    if (stageKey === 'd+14') {
+      var sub14 = {
+        friendly: 'Action needed: Invoice ' + inv + ' (' + amt + ') — ' + tm.shortDue,
+        neutral: 'Action needed: Invoice ' + inv + ' (' + amt + ') — ' + tm.shortDue,
+        routine: 'Accounts Receivable notice: Invoice ' + inv + ' (' + amt + ') — ' + tm.shortDue,
+        final: 'Action needed: Invoice ' + inv + ' (' + amt + ') — ' + tm.shortDue
+      };
+      var b14 = {
+        friendly: 'Hi ' + first + ',\n\nI\'m reaching out once more regarding invoice ' + inv + ' (' + amt + ') for ' + proj + ', which ' + tm.pastDue + '. If something came up on your side or there\'s an issue with the invoice, just let me know — happy to figure out a practical plan together.' + linkLine + '\n\nCould you share an update by Friday?\n\nBest,\n' + you,
+        neutral: 'Hi ' + first + ',\n\nInvoice ' + inv + ' (' + amt + ') for ' + proj + ' ' + tm.pastDue + '. Because I haven\'t heard back, I need to confirm payment timing before starting any additional work on your account.\n\nPlease share a confirmed payment date or let me know if an accounting detail is holding this up.' + linkLine + '\n\nRegards,\n' + you,
+        routine: 'Hi ' + first + ',\n\nThis is an automated accounts receivable notice from ' + you + ': invoice ' + inv + ' (' + amt + ') for ' + proj + ' ' + tm.pastDue + '.\n\nPlease reply with a confirmed payment date so the account record can be updated. Additional work on this account stays on hold until the balance is cleared or a written payment schedule is agreed.' + linkLine + '\n\nThank you,\n' + you + '\nAccounts Receivable',
+        final: 'Hi ' + first + ',\n\nInvoice ' + inv + ' (' + amt + ') for ' + proj + ' ' + tm.pastDue + '. Please note that ongoing work and revisions will pause until this open balance is cleared or a written payment schedule is agreed.' + linkLine + '\n\nPlease reply within 48 hours to confirm.\n\nBest regards,\n' + you
+      };
+      return { to: to, subject: sub14[toneKey], body: b14[toneKey], badge: badge };
+    }
+
+    // d+30
+    var sub30 = {
+      friendly: 'Final reminder: Invoice ' + inv + ' (' + amt + ') — ' + tm.shortDue,
+      neutral: 'Final reminder: Invoice ' + inv + ' (' + amt + ') — ' + tm.shortDue,
+      routine: 'Accounts Receivable final courtesy notice: Invoice ' + inv + ' (' + amt + ') — ' + tm.shortDue,
+      final: 'Final reminder: Invoice ' + inv + ' (' + amt + ') — ' + tm.shortDue
+    };
+    var b30 = {
+      friendly: 'Hi ' + first + ',\n\nI haven\'t heard back about invoice ' + inv + ' (' + amt + ') for ' + proj + ', which ' + tm.pastDue + '. I really value our work together and would love to close this out smoothly without letting it linger further.' + linkLine + '\n\nIf you need a simple two-part payment option, just reply and let me know what works.\n\nBest,\n' + you,
+      neutral: 'Hi ' + first + ',\n\nThis is a formal reminder that invoice ' + inv + ' (' + amt + ') for ' + proj + ' ' + tm.pastDue + '.\n\nPlease confirm full payment or propose a firm settlement date within 5 business days so we can keep the account in good standing. All new deliverables remain paused until resolved.' + linkLine + '\n\nRegards,\n' + you,
+      routine: 'Hi ' + first + ',\n\nThis is the final automated accounts receivable courtesy notice from ' + you + ' for invoice ' + inv + ' (' + amt + ') for ' + proj + ', which ' + tm.pastDue + '.\n\nPlease reply with full payment or a firm settlement date within 5 business days so this record can be kept in good standing. All new deliverables remain paused until the balance is resolved.' + linkLine + '\n\nThank you,\n' + you + '\nAccounts Receivable',
+      final: 'Hi ' + first + ',\n\nInvoice ' + inv + ' (' + amt + ') for ' + proj + ' ' + tm.pastDue + ' and remains unresolved despite earlier reminders.\n\nPlease arrange payment within 5 business days or contact me immediately to confirm a written payment plan. I would prefer to resolve this directly and amicably.' + linkLine + '\n\nSincerely,\n' + you
+    };
+    return { to: to, subject: sub30[toneKey], body: b30[toneKey], badge: badge };
+  }
+
+  function inputsData() {
+    return {
+      clientName: byId('clientName').value,
+      clientEmail: byId('clientEmail').value,
+      invoiceNo: byId('invoiceNo').value,
+      amount: parseAmount(byId('amount').value),
+      project: byId('project').value,
+      payLink: byId('payLink').value,
+      dueDate: byId('dueDate').value,
+      you: byId('yourName').value
+    };
+  }
+
+  function dataFromInvoice(inv) {
+    return {
+      clientName: inv.client,
+      clientEmail: inv.email,
+      invoiceNo: inv.number,
+      amount: inv.amount,
+      project: inv.project,
+      payLink: inv.link,
+      dueDate: inv.due,
+      you: state.you
+    };
   }
 
   function buildEmail() {
-    const client = v('clientName', 'there');
-    const first = client.split(' ')[0];
-    const you = v('yourName', 'Your Name');
-    const inv = v('invoiceNo', 'INV-001');
-    const amt = v('amount', '$0');
-    const proj = v('project', 'our recent project');
-    const linkRaw = document.getElementById('payLink').value.trim();
-    const linkLine = linkRaw ? `\n\nPayment link: ${linkRaw}` : '';
-
-    if (state.mode === 'excuse') {
-      const map = {
-        tight: {
-          badge: ['warn', 'Offers a payment plan · stays calm'],
-          subject: `Re: Invoice ${inv} (${amt}) — flexible payment option`,
-          body: `Hi ${first},\n\nThanks for being upfront with me — I completely understand cash flow can get bumpy.\n\nTo make this easier on your end, we could split ${amt} for ${proj} into two scheduled payments (50% this week and 50% in 14 days). Would that work for you?${linkLine}\n\nLet me know what dates look realistic and I'll confirm right away.\n\nBest,\n${you}`
-        },
-        waiting: {
-          badge: ['warn', 'Separates your due date from theirs'],
-          subject: `Re: Invoice ${inv} (${amt}) — payment timeline`,
-          body: `Hi ${first},\n\nI appreciate the update. That said, since my agreement is directly with your team and ${proj} has already been delivered, I'm unable to tie settlement of invoice ${inv} (${amt}) to a third-party payout.\n\nCould you share a firm payment date from your side this week? If splitting it helps keep things moving, I'm happy to discuss a short two-part schedule.${linkLine}\n\nThanks for helping wrap this up,\n${you}`
-        },
-        missed: {
-          badge: ['ok', 'Quick resend · frictionless'],
-          subject: `Invoice ${inv} (${amt}) — resent for easy reference`,
-          body: `Hi ${first},\n\nNo worries at all — inboxes get crowded fast! Here are the details for invoice ${inv} (${amt}) covering ${proj} so you can process it easily.${linkLine}\n\nPlease let me know once it's queued up on your end. Thanks!\n\nBest,\n${you}`
-        },
-        scope: {
-          badge: ['warn', 'Isolates disputed line items'],
-          subject: `Re: Invoice ${inv} — clarifying ${proj} scope`,
-          body: `Hi ${first},\n\nHappy to walk through any questions on ${proj}. Let's hop on a quick note here so everything stays clear — which specific line item on invoice ${inv} (${amt}) would you like me to clarify?\n\nIn the meantime, if the undisputed portion is ready to go, clearing that helps keep our account current while we sort out the rest.${linkLine}\n\nLooking forward to your reply,\n${you}`
-        }
-      };
-      return map[state.excuse];
-    }
-
-    const s = state.stage;
-    const t = state.tone;
-
-    if (s === 'd-3') {
-      const bodies = {
-        friendly: `Hi ${first},\n\nQuick heads-up before the due date: invoice ${inv} (${amt}) for ${proj} is due in 3 days.\n\nIf you need anything from me to get it through your system — a copy of the invoice, a receipt, a PO reference — just reply and I'll send it right over. No action needed if it's already set.${linkLine}\n\nThanks as always,\n${you}`,
-        neutral: `Hi ${first},\n\nA quick note ahead of the due date: invoice ${inv} (${amt}) for ${proj} is due in 3 days.\n\nPlease let me know if your accounts team needs anything further (invoice copy, banking details, or a PO reference) so payment is ready by the due date.${linkLine}\n\nThank you,\n${you}`,
-        final: `Hi ${first},\n\nThis is a routine confirmation that invoice ${inv} (${amt}) for ${proj} is due in 3 days.\n\nCould you confirm that payment is scheduled for the due date and that nothing is missing on your side?${linkLine}\n\nThank you,\n${you}`
-      };
-      return {
-        badge: ['ok', 'Pre-due check-in · low pressure'],
-        subject: t === 'friendly' ? `Heads-up: Invoice ${inv} (${amt}) due in 3 days` : t === 'neutral' ? `Invoice ${inv} (${amt}) — due in 3 days` : `Upcoming due date: Invoice ${inv} (${amt})`,
-        body: bodies[t]
-      };
-    }
-
-    if (s === 'd+1') {
-      const bodies = {
-        friendly: `Hi ${first},\n\nJust a small check-in — invoice ${inv} (${amt}) for ${proj} was due yesterday, and I wanted to make sure it landed somewhere visible and didn't get buried in your inbox.\n\nIf it's already in the queue, no need to do anything. If not, here are the details again.${linkLine}\n\nThanks!\n${you}`,
-        neutral: `Hi ${first},\n\nA quick note that invoice ${inv} (${amt}) for ${proj} was due yesterday. It may already be in your queue — I just wanted to confirm this reached the right person and didn't get lost along the way.\n\nCould you reply to confirm it has been received?${linkLine}\n\nThank you,\n${you}`,
-        final: `Hi ${first},\n\nFollowing up that invoice ${inv} (${amt}) for ${proj} was due yesterday. As I haven't received a confirmation yet, could you check that it landed on your side and let me know once payment is scheduled?${linkLine}\n\nRegards,\n${you}`
-      };
-      return {
-        badge: ['ok', 'Light day-after nudge · checks it landed'],
-        subject: t === 'friendly' ? `Quick check: Invoice ${inv} (${amt}) — did this land?` : `Invoice ${inv} (${amt}) — 1 day past due`,
-        body: bodies[t]
-      };
-    }
-
-    if (s === '3') {
-      const bodies = {
-        friendly: `Hi ${first},\n\nHope your week is going smoothly! Just floating invoice ${inv} (${amt}) for ${proj} back to the top of your inbox in case it slipped past.\n\nIt's now 3 days past the due date. Whenever you have a moment, please let me know when payment might go out.${linkLine}\n\nThanks so much,\n${you}`,
-        neutral: `Hi ${first},\n\nQuick reminder that invoice ${inv} (${amt}) for ${proj} is 3 days past due.\n\nCould you confirm when payment is scheduled on your end?${linkLine}\n\nBest regards,\n${you}`,
-        final: `Hi ${first},\n\nThis is a prompt follow-up on invoice ${inv} (${amt}) for ${proj}, now 3 days past its due date. Please arrange payment at your earliest convenience and confirm once sent.${linkLine}\n\nRegards,\n${you}`
-      };
-      return {
-        badge: ['ok', 'Gentle nudge · keeps relationship warm'],
-        subject: t === 'friendly' ? `Quick check-in on Invoice ${inv} (${amt})` : `Reminder: Invoice ${inv} (${amt}) past due`,
-        body: bodies[t]
-      };
-    }
-
-    if (s === '7') {
-      const bodies = {
-        friendly: `Hi ${first},\n\nChecking back in on invoice ${inv} (${amt}) for ${proj}, which is now 7 days overdue. I know schedules get hectic, so I wanted to make sure you still have everything you need to process it.${linkLine}\n\nA quick reply with an expected payment date would be super helpful.\n\nWarmly,\n${you}`,
-        neutral: `Hi ${first},\n\nFollowing up again on invoice ${inv} (${amt}) for ${proj} — it is now 7 days past due.\n\nPlease let me know the exact date payment will be processed so I can update my records.${linkLine}\n\nThank you,\n${you}`,
-        final: `Hi ${first},\n\nInvoice ${inv} (${amt}) for ${proj} is now 7 days overdue with no payment confirmation yet. Please process this balance promptly and reply today with the payment date.${linkLine}\n\nBest,\n${you}`
-      };
-      return {
-        badge: ['ok', 'Asks for a firm date · standard follow-up'],
-        subject: `Follow-up: Invoice ${inv} (${amt}) — 7 days past due`,
-        body: bodies[t]
-      };
-    }
-
-    if (s === '14') {
-      const bodies = {
-        friendly: `Hi ${first},\n\nI'm reaching out once more regarding invoice ${inv} (${amt}) for ${proj}, now 14 days overdue. If something came up on your side or there's an issue with the invoice, just let me know — happy to figure out a practical plan together.${linkLine}\n\nCould you share an update by Friday?\n\nBest,\n${you}`,
-        neutral: `Hi ${first},\n\nInvoice ${inv} (${amt}) for ${proj} is now 14 days past due. Because I haven't heard back, I need to confirm payment timing before starting any additional work on your account.\n\nPlease share a confirmed payment date or let me know if an accounting detail is holding this up.${linkLine}\n\nRegards,\n${you}`,
-        final: `Hi ${first},\n\nInvoice ${inv} (${amt}) for ${proj} is 14 days overdue. Please note that ongoing work and revisions will pause until this open balance is cleared or a written payment schedule is agreed.${linkLine}\n\nPlease reply within 48 hours to confirm.\n\nBest regards,\n${you}`
-      };
-      return {
-        badge: ['warn', 'Pauses new work politely · clear boundary'],
-        subject: `Action needed: Invoice ${inv} (${amt}) — 14 days overdue`,
-        body: bodies[t]
-      };
-    }
-
-    // Day 30
-    const bodies = {
-      friendly: `Hi ${first},\n\nI haven't heard back about invoice ${inv} (${amt}) for ${proj}, which is now 30 days overdue. I really value our work together and would love to close this out smoothly without letting it linger further.${linkLine}\n\nIf you need a simple two-part payment option, just reply and let me know what works.\n\nBest,\n${you}`,
-      neutral: `Hi ${first},\n\nThis is a formal reminder that invoice ${inv} (${amt}) for ${proj} is now 30 days past due.\n\nPlease confirm full payment or propose a firm settlement date within 5 business days so we can keep the account in good standing. All new deliverables remain paused until resolved.${linkLine}\n\nRegards,\n${you}`,
-      final: `Hi ${first},\n\nInvoice ${inv} (${amt}) for ${proj} is now 30 days past due and remains unresolved despite earlier reminders.\n\nPlease arrange payment within 5 business days or contact me immediately to confirm a written payment plan. I would prefer to resolve this directly and amicably.${linkLine}\n\nSincerely,\n${you}`
-    };
-    return {
-      badge: ['bad', '30-day final polite notice · non-threatening'],
-      subject: `Final reminder: Invoice ${inv} (${amt}) — 30 days past due`,
-      body: bodies[t]
-    };
+    return buildEmailFrom(inputsData(), state.stage, state.tone, state.mode, state.excuse, state.lang);
   }
 
-  function feedbackContext() {
-    const isSeq = state.mode === 'seq';
-    const en = T;
-    const lines = [
-      'App: PoliteChase',
-      `Tab: ${isSeq ? 'Follow-up Sequence' : 'Reply to Excuse'}`
-    ];
-    if (isSeq) {
-      lines.push(`Stage: ${en.stageNames[state.stage] || state.stage}`);
-      lines.push(`Tone: ${en.tones[state.tone] || state.tone}`);
-    } else {
-      lines.push(`Excuse: ${en.excuses[state.excuse] || state.excuse}`);
+  function gmailUrl(to, subject, body) {
+    var url = 'https://mail.google.com/mail/?view=cm&fs=1';
+    if (to) url += '&to=' + encodeURIComponent(to);
+    url += '&su=' + encodeURIComponent(subject);
+    url += '&body=' + encodeURIComponent(body);
+    return url;
+  }
+
+  function mailtoUrl(to, subject, body) {
+    return 'mailto:' + encodeURIComponent(to || '') + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
+  }
+
+  // ---------- ICS ----------
+
+  function icsStamp(d) {
+    return d.getUTCFullYear() + pad2(d.getUTCMonth() + 1) + pad2(d.getUTCDate()) + 'T' + pad2(d.getUTCHours()) + pad2(d.getUTCMinutes()) + pad2(d.getUTCSeconds()) + 'Z';
+  }
+
+  function icsEscape(s) {
+    return String(s == null ? '' : s)
+      .replace(/\\/g, '\\\\')
+      .replace(/\r\n|\r|\n/g, '\\n')
+      .replace(/;/g, '\\;')
+      .replace(/,/g, '\\,');
+  }
+
+  function utf8Len(ch) {
+    var c = ch.codePointAt(0);
+    if (c < 0x80) return 1;
+    if (c < 0x800) return 2;
+    if (c < 0x10000) return 3;
+    return 4;
+  }
+
+  function foldIcsLine(line) {
+    var out = [];
+    var cur = '';
+    var curBytes = 0;
+    var limit = 75;
+    for (var i = 0; i < line.length; i++) {
+      var ch = line.charAt(i);
+      var code = line.charCodeAt(i);
+      if (code >= 0xD800 && code <= 0xDBFF && i + 1 < line.length) {
+        ch += line.charAt(i + 1);
+        i++;
+      }
+      var b = utf8Len(ch);
+      if (curBytes + b > limit) {
+        out.push(cur);
+        cur = ' ';
+        curBytes = 1;
+      }
+      cur += ch;
+      curBytes += b;
     }
-    lines.push(`Time: ${new Date().toISOString()}`);
+    out.push(cur);
+    return out.join('\r\n');
+  }
+
+  function buildICS(entries) {
+    var lines = [
+      'BEGIN:VCALENDAR',
+      'VERSION:2.0',
+      'PRODID:-//PoliteChase//Invoice Follow-ups//EN',
+      'CALSCALE:GREGORIAN',
+      'METHOD:PUBLISH',
+      'X-WR-CALNAME:PoliteChase invoice follow-ups'
+    ];
+    var today = todayDay();
+    var stamp = icsStamp(new Date());
+    var count = 0;
+    entries.forEach(function (en) {
+      if (!en || !isValidDateStr(en.due || '')) return;
+      var dueDay = isoToDay(en.due);
+      var uidBase = String(en.id || 'inv').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 40) || 'inv';
+      STAGES.forEach(function (sk) {
+        var evDay = dueDay + STAGE_OFFSET[sk];
+        if (evDay < today) return;
+        var date = dayToIso(evDay).replace(/-/g, '');
+        var label = STAGE_LABEL[sk];
+        var num = en.number || 'Invoice';
+        var cli = en.client || 'Client';
+        var summary = label + ' follow-up: ' + num + ' — ' + cli + ' (' + fmtMoney(en.amount) + ')';
+        var descParts = [
+          'Invoice ' + num + ' · ' + cli + ' · ' + fmtMoney(en.amount),
+          'Due date: ' + en.due,
+          'Stage: ' + label + ' — ' + STAGE_WINDOW[sk]
+        ];
+        if (en.email) descParts.push('Send to: ' + en.email);
+        if (en.link) descParts.push('Payment link: ' + en.link);
+        descParts.push('Open PoliteChase: ' + LIVE_URL);
+        lines.push('BEGIN:VEVENT');
+        lines.push('UID:' + uidBase + '-' + sk.replace('+', 'p') + '@politechase');
+        lines.push('DTSTAMP:' + stamp);
+        lines.push('DTSTART:' + date + 'T090000');
+        lines.push('DTEND:' + date + 'T091500');
+        lines.push(foldIcsLine('SUMMARY:' + icsEscape(summary)));
+        lines.push(foldIcsLine('DESCRIPTION:' + icsEscape(descParts.join('\n'))));
+        lines.push('BEGIN:VALARM');
+        lines.push('ACTION:DISPLAY');
+        lines.push(foldIcsLine('DESCRIPTION:' + icsEscape('PoliteChase ' + label + ' follow-up: ' + num)));
+        lines.push('TRIGGER:PT0S');
+        lines.push('END:VALARM');
+        lines.push('END:VEVENT');
+        count++;
+      });
+    });
+    lines.push('END:VCALENDAR');
+    return { text: lines.join('\r\n') + '\r\n', count: count };
+  }
+
+  function safeFilePart(s) {
+    return String(s || '').replace(/[^A-Za-z0-9_-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 30) || 'invoice';
+  }
+
+  function downloadFile(filename, content, mime) {
+    try {
+      var blob = new Blob([content], { type: mime || 'application/octet-stream' });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      a.rel = 'noopener';
+      a.style.display = 'none';
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(function () {
+        try { document.body.removeChild(a); } catch (e) {}
+        try { URL.revokeObjectURL(url); } catch (e) {}
+      }, 4000);
+    } catch (e) {}
+  }
+
+  // ---------- messages ----------
+
+  function setMsg(elId, text, isError) {
+    var el = byId(elId);
+    if (!el) return;
+    el.textContent = text || '';
+    el.classList.toggle('error', !!isError);
+  }
+
+  // ---------- modals ----------
+
+  var openModalId = '';
+  var lastFocus = null;
+
+  function showModal(id) {
+    var el = byId(id);
+    if (!el) return;
+    if (openModalId && openModalId !== id) hideModal(openModalId);
+    el.classList.remove('hidden');
+    document.documentElement.style.overflow = 'hidden';
+    openModalId = id;
+    lastFocus = document.activeElement;
+  }
+
+  function hideModal(id) {
+    var el = byId(id);
+    if (!el) return;
+    el.classList.add('hidden');
+    document.documentElement.style.overflow = '';
+    if (openModalId === id) openModalId = '';
+    var f = lastFocus;
+    lastFocus = null;
+    if (f && typeof f.focus === 'function') { try { f.focus(); } catch (e) {} }
+  }
+
+  document.addEventListener('keydown', function (e) {
+    if (!openModalId) return;
+    var modal = byId(openModalId);
+    if (!modal) return;
+    if (e.key === 'Escape') { hideModal(openModalId); return; }
+    if (e.key === 'Tab') {
+      var nodes = modal.querySelectorAll('button, a[href], textarea, input, select');
+      var focusables = [];
+      for (var i = 0; i < nodes.length; i++) {
+        var node = nodes[i];
+        if (node.classList.contains('hidden') || node.disabled) continue;
+        if (node.tagName === 'INPUT' && node.type === 'hidden') continue;
+        focusables.push(node);
+      }
+      if (!focusables.length) return;
+      var first = focusables[0];
+      var last = focusables[focusables.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    }
+  });
+
+  ['invoiceModal', 'proModal', 'feedbackModal'].forEach(function (id) {
+    var el = byId(id);
+    if (el) el.addEventListener('click', function (e) { if (e.target === el) hideModal(id); });
+  });
+
+  // ---------- invoice modal ----------
+
+  var invModalMode = 'add';
+  var invModalId = '';
+
+  function setVal(id, v) { byId(id).value = v == null ? '' : v; }
+
+  function openInvoiceModal(mode, id) {
+    invModalMode = (mode === 'edit') ? 'edit' : 'add';
+    invModalId = id || '';
+    byId('invModalTitle').textContent = tr(invModalMode === 'edit' ? 'invModalEdit' : 'invModalAdd');
+    byId('mError').textContent = '';
+    if (invModalMode === 'edit' && id) {
+      var inv = getInvoice(id);
+      if (!inv) return;
+      setVal('mClient', inv.client);
+      setVal('mEmail', inv.email);
+      setVal('mNumber', inv.number);
+      setVal('mAmount', fmtAmountInput(inv.amount));
+      setVal('mDue', inv.due);
+      setVal('mProject', inv.project);
+      setVal('mLink', inv.link);
+    } else if (!state.selectedId) {
+      setVal('mClient', byId('clientName').value);
+      setVal('mEmail', byId('clientEmail').value);
+      setVal('mNumber', byId('invoiceNo').value);
+      setVal('mAmount', byId('amount').value);
+      setVal('mDue', byId('dueDate').value);
+      setVal('mProject', byId('project').value);
+      setVal('mLink', byId('payLink').value);
+    } else {
+      setVal('mClient', '');
+      setVal('mEmail', '');
+      setVal('mNumber', '');
+      setVal('mAmount', '');
+      setVal('mDue', '');
+      setVal('mProject', '');
+      setVal('mLink', '');
+    }
+    showModal('invoiceModal');
+    try { byId('mClient').focus(); } catch (e) {}
+  }
+
+  function saveInvoiceModal() {
+    var errEl = byId('mError');
+    errEl.textContent = '';
+    var client = byId('mClient').value.trim();
+    var email = cleanEmail(byId('mEmail').value);
+    var number = byId('mNumber').value.trim();
+    var amount = parseAmount(byId('mAmount').value);
+    var due = byId('mDue').value;
+    var project = byId('mProject').value.trim();
+    var linkRaw = byId('mLink').value.trim();
+    if (!client) { errEl.textContent = tr('errClient'); return; }
+    if (!number) { errEl.textContent = tr('errNumber'); return; }
+    if (!(amount > 0)) { errEl.textContent = tr('errAmount'); return; }
+    if (!isValidDateStr(due)) { errEl.textContent = tr('errDue'); return; }
+    if (email && !EMAIL_RE.test(email)) { errEl.textContent = tr('errEmail'); return; }
+    var link = '';
+    if (linkRaw) {
+      link = safeUrl(linkRaw);
+      if (!link) { errEl.textContent = tr('errLink'); return; }
+    }
+    var saved = null;
+    if (invModalMode === 'edit' && invModalId) {
+      var inv = getInvoice(invModalId);
+      if (!inv) { hideModal('invoiceModal'); return; }
+      inv.client = client.slice(0, 120);
+      inv.email = email;
+      inv.number = number.slice(0, 60);
+      inv.amount = Math.round(amount * 100) / 100;
+      inv.due = due;
+      inv.project = project.slice(0, 160);
+      inv.link = link;
+      saveInvoice(inv);
+      saved = inv;
+    } else {
+      if (loadInvoices().length >= MAX_INVOICES) { errEl.textContent = tr('errLimit', { n: MAX_INVOICES }); return; }
+      saved = normalizeInvoice({
+        client: client,
+        email: email,
+        number: number,
+        amount: amount,
+        due: due,
+        project: project,
+        link: link,
+        status: 'pending'
+      }, newId());
+      saveInvoice(saved);
+    }
+    hideModal('invoiceModal');
+    if (saved) selectInvoice(saved.id);
+  }
+
+  // ---------- board ----------
+
+  function compareItems(a, b) {
+    function bucket(it) {
+      if (it.inv.status === 'paid') return 3;
+      if (it.st.state === 'due') return 0;
+      if (it.st.state === 'waiting' || it.st.state === 'done') return 1;
+      return 2;
+    }
+    var ba = bucket(a), bb = bucket(b);
+    if (ba !== bb) return ba - bb;
+    if (ba === 0) return (b.st.late || 0) - (a.st.late || 0);
+    if (ba === 3) {
+      var pa = a.inv.paidAt || '', pb = b.inv.paidAt || '';
+      if (pa === pb) return 0;
+      return pa < pb ? 1 : -1;
+    }
+    var da = a.inv.due || '9999-99-99', db = b.inv.due || '9999-99-99';
+    if (da === db) return 0;
+    return da < db ? -1 : 1;
+  }
+
+  function buildCard(inv, st, t) {
+    var card = document.createElement('article');
+    card.className = 'inv-card';
+    card.setAttribute('data-id', inv.id);
+    if (st.state === 'due') card.classList.add('is-due');
+    if (inv.status === 'paid') card.classList.add('is-paid');
+    if (inv.id === state.selectedId) card.classList.add('is-selected');
+
+    var top = document.createElement('div');
+    top.className = 'inv-top';
+
+    var sel = document.createElement('button');
+    sel.type = 'button';
+    sel.className = 'inv-main';
+    sel.setAttribute('data-act', 'select');
+    sel.setAttribute('aria-label', tr('ariaSelect') + ': ' + inv.client + ' ' + inv.number);
+    var name = document.createElement('span');
+    name.className = 'inv-name';
+    name.textContent = inv.client || '—';
+    var meta = document.createElement('span');
+    meta.className = 'inv-meta';
+    meta.textContent = metaText(inv);
+    sel.appendChild(name);
+    sel.appendChild(meta);
+    top.appendChild(sel);
+
+    var amt = document.createElement('span');
+    amt.className = 'inv-amount';
+    amt.textContent = fmtMoney(inv.amount);
+    top.appendChild(amt);
+    card.appendChild(top);
+
+    var badgeRow = document.createElement('div');
+    badgeRow.className = 'inv-badges';
+    var bi = stageBadgeInfo(inv, st);
+    var bEl = document.createElement('span');
+    bEl.className = 'badge ' + bi.cls;
+    bEl.textContent = bi.text;
+    badgeRow.appendChild(bEl);
+    card.appendChild(badgeRow);
+
+    var seg = document.createElement('div');
+    seg.className = 'seg';
+    seg.setAttribute('role', 'group');
+    seg.setAttribute('aria-label', 'Status');
+    STATUSES.forEach(function (sk) {
+      var sb = document.createElement('button');
+      sb.type = 'button';
+      sb.className = 'seg-btn' + (inv.status === sk ? ' active' : '');
+      sb.setAttribute('data-act', 'status');
+      sb.setAttribute('data-status', sk);
+      sb.setAttribute('aria-pressed', inv.status === sk ? 'true' : 'false');
+      sb.textContent = tr(sk === 'pending' ? 'statusPending' : (sk === 'sent' ? 'statusSent' : 'statusPaid'));
+      seg.appendChild(sb);
+    });
+    card.appendChild(seg);
+
+    var last = document.createElement('p');
+    last.className = 'inv-last';
+    if (inv.lastStage) {
+      var when = fmtDateShort(inv.lastSentAt);
+      last.textContent = tr('lastSent') + ': ' + STAGE_LABEL[inv.lastStage] + (when ? ' · ' + when : '');
+    } else {
+      last.textContent = tr('notSent');
+    }
+    card.appendChild(last);
+
+    var acts = document.createElement('div');
+    acts.className = 'inv-actions';
+
+    if (inv.status !== 'paid') {
+      var rec = recommendedStage(inv, st);
+      var out = buildEmailFrom(dataFromInvoice(inv), rec, state.tone, 'seq', 'tight', state.lang);
+
+      var g = document.createElement('a');
+      g.className = 'btn small primary link-btn';
+      g.setAttribute('data-act', 'gmail');
+      g.setAttribute('data-stage', rec);
+      g.setAttribute('href', gmailUrl(out.to, out.subject, out.body));
+      g.setAttribute('target', '_blank');
+      g.setAttribute('rel', 'noopener');
+      g.setAttribute('aria-label', tr('ariaOpenGmail'));
+      g.textContent = tr('btnGmail');
+      acts.appendChild(g);
+
+      var m = document.createElement('a');
+      m.className = 'btn small secondary link-btn';
+      m.setAttribute('data-act', 'mailto');
+      m.setAttribute('data-stage', rec);
+      m.setAttribute('href', mailtoUrl(out.to, out.subject, out.body));
+      m.setAttribute('aria-label', tr('ariaOpenMail'));
+      m.textContent = tr('btnMail');
+      acts.appendChild(m);
+
+      var ic = document.createElement('button');
+      ic.type = 'button';
+      ic.className = 'btn small secondary';
+      ic.setAttribute('data-act', 'ics');
+      ic.setAttribute('aria-label', tr('ariaIcs'));
+      ic.textContent = tr('btnIcs');
+      acts.appendChild(ic);
+    }
+
+    var ed = document.createElement('button');
+    ed.type = 'button';
+    ed.className = 'btn small secondary';
+    ed.setAttribute('data-act', 'edit');
+    ed.setAttribute('aria-label', tr('ariaEdit'));
+    ed.textContent = tr('btnEdit');
+    acts.appendChild(ed);
+
+    var del = document.createElement('button');
+    del.type = 'button';
+    del.className = 'btn small ghost';
+    del.setAttribute('data-act', 'delete');
+    del.textContent = tr('btnDelete');
+    acts.appendChild(del);
+
+    card.appendChild(acts);
+    return card;
+  }
+
+  function renderBoard() {
+    var t = I18N[state.lang] || I18N.en;
+    var list = loadInvoices();
+    var items = list.map(function (inv) { return { inv: inv, st: stageStatus(inv) }; });
+    items.sort(compareItems);
+
+    var stats = { outstanding: 0, collected: 0, today: 0, overdue: 0 };
+    items.forEach(function (it) {
+      var inv = it.inv;
+      if (inv.status === 'paid') { stats.collected += inv.amount; return; }
+      stats.outstanding += inv.amount;
+      if (it.st.state === 'due') stats.today += 1;
+      if (inv.due) {
+        var od = overdueDays(inv.due);
+        if (od !== null && od > 0) stats.overdue += 1;
+      }
+    });
+    byId('statOutstanding').textContent = fmtMoney(stats.outstanding);
+    byId('statToday').textContent = String(stats.today);
+    byId('statOverdue').textContent = String(stats.overdue);
+    byId('statCollected').textContent = fmtMoney(stats.collected);
+
+    var board = byId('boardList');
+    while (board.firstChild) board.removeChild(board.firstChild);
+    items.forEach(function (it) { board.appendChild(buildCard(it.inv, it.st, t)); });
+    var empty = byId('boardEmpty');
+    empty.classList.toggle('hidden', items.length > 0);
+  }
+
+  // ---------- selection / compose data ----------
+
+  function fillInputsFromInvoice(inv) {
+    byId('clientName').value = inv.client;
+    byId('clientEmail').value = inv.email;
+    byId('invoiceNo').value = inv.number;
+    byId('amount').value = fmtAmountInput(inv.amount);
+    byId('dueDate').value = inv.due;
+    byId('project').value = inv.project;
+    byId('payLink').value = inv.link;
+  }
+
+  function fillInputsDraft() {
+    DRAFT_FIELDS.forEach(function (f) {
+      var saved = null;
+      try { saved = localStorage.getItem(DRAFT_PREFIX + f); } catch (e) { saved = null; }
+      byId(f).value = (saved !== null) ? saved : (DRAFT_DEFAULTS[f] || '');
+    });
+    byId('yourName').value = state.you;
+  }
+
+  function selectInvoice(id) {
+    var inv = getInvoice(id);
+    if (!inv) return;
+    state.selectedId = id;
+    try { localStorage.setItem(SET_PREFIX + 'selected', id); } catch (e) {}
+    fillInputsFromInvoice(inv);
+    state.stage = recommendedStage(inv, stageStatus(inv));
+    try { localStorage.setItem(SET_PREFIX + 'stage', state.stage); } catch (e) {}
+    render();
+  }
+
+  function deselect() {
+    state.selectedId = '';
+    try { localStorage.removeItem(SET_PREFIX + 'selected'); } catch (e) {}
+    fillInputsDraft();
+    render();
+  }
+
+  function onFieldChanged(field, value) {
+    if (state.selectedId) {
+      var inv = getInvoice(state.selectedId);
+      if (inv) {
+        if (field === 'clientName') inv.client = value.slice(0, 120);
+        else if (field === 'clientEmail') inv.email = cleanEmail(value);
+        else if (field === 'invoiceNo') inv.number = value.slice(0, 60);
+        else if (field === 'amount') inv.amount = parseAmount(value);
+        else if (field === 'dueDate') inv.due = isValidDateStr(value) ? value : '';
+        else if (field === 'project') inv.project = value.slice(0, 160);
+        else if (field === 'payLink') inv.link = safeUrl(value);
+        saveInvoice(inv);
+      }
+    } else {
+      try { localStorage.setItem(DRAFT_PREFIX + field, value); } catch (e) {}
+    }
+    render();
+  }
+
+  function setStatus(id, status) {
+    if (STATUSES.indexOf(status) === -1) return;
+    var inv = getInvoice(id);
+    if (!inv) return;
+    inv.status = status;
+    inv.paidAt = (status === 'paid') ? new Date().toISOString() : '';
+    saveInvoice(inv);
+    render();
+  }
+
+  function recordSend(id, stageKey) {
+    var inv = getInvoice(id);
+    if (!inv) return;
+    if (STAGES.indexOf(stageKey) === -1) stageKey = 'd+1';
+    var now = new Date().toISOString();
+    inv.lastStage = stageKey;
+    inv.lastSentAt = now;
+    inv.history = (inv.history || []).concat([{ stage: stageKey, at: now }]).slice(-50);
+    if (inv.status !== 'paid') inv.status = 'sent';
+    saveInvoice(inv);
+    render();
+  }
+
+  var pendingDelId = '';
+  var pendingDelTimer = null;
+
+  function handleDelete(id, btnEl) {
+    if (pendingDelId === id) {
+      pendingDelId = '';
+      if (pendingDelTimer) { clearTimeout(pendingDelTimer); pendingDelTimer = null; }
+      try { localStorage.removeItem(INV_PREFIX + id); } catch (e) {}
+      if (state.selectedId === id) {
+        state.selectedId = '';
+        try { localStorage.removeItem(SET_PREFIX + 'selected'); } catch (e) {}
+        fillInputsDraft();
+      }
+      setMsg('boardMsg', tr('msgDeleted'));
+      render();
+      return;
+    }
+    pendingDelId = id;
+    btnEl.textContent = tr('btnConfirmDelete');
+    btnEl.classList.add('danger');
+    if (pendingDelTimer) clearTimeout(pendingDelTimer);
+    pendingDelTimer = setTimeout(function () {
+      pendingDelId = '';
+      pendingDelTimer = null;
+      render();
+    }, 4000);
+  }
+
+  function sampleInvoices() {
+    var td = todayDay();
+    var sentPast = new Date(Date.now() - 6 * 86400000).toISOString();
+    return [
+      {
+        id: 'sample-d1',
+        client: 'Alex Rivera',
+        email: 'jane@riveradesign.example',
+        number: 'INV-1042',
+        amount: 1250,
+        due: dayToIso(td - 1),
+        link: 'https://pay.example.com/inv-1042',
+        project: 'Brand Landing Page',
+        status: 'pending'
+      },
+      {
+        id: 'sample-d3',
+        client: 'Dana Kim',
+        email: 'billing@northline.example',
+        number: 'INV-1039',
+        amount: 480,
+        due: dayToIso(td + 3),
+        link: 'https://pay.example.com/inv-1039',
+        project: 'Menu Photography',
+        status: 'pending'
+      },
+      {
+        id: 'sample-paid',
+        client: 'Maya Chen',
+        email: 'maya@brightleaf.example',
+        number: 'INV-1031',
+        amount: 2400,
+        due: dayToIso(td - 20),
+        link: 'https://pay.example.com/inv-1031',
+        project: 'Shopify Theme Tune-up',
+        status: 'paid',
+        lastStage: 'd+14',
+        lastSentAt: sentPast,
+        paidAt: sentPast
+      }
+    ];
+  }
+
+  function downloadIcsForInvoice(id) {
+    var inv = getInvoice(id);
+    if (!inv) return;
+    if (!inv.due) { setMsg('boardMsg', tr('msgIcsNeedDue'), true); return; }
+    var res = buildICS([inv]);
+    if (res.count === 0) { setMsg('boardMsg', tr('msgIcsPast'), true); return; }
+    downloadFile('politechase-' + safeFilePart(inv.number) + '-reminders.ics', res.text, 'text/calendar;charset=utf-8');
+    setMsg('boardMsg', tr('msgIcsDone', { n: res.count }));
+  }
+
+  // ---------- static text / render ----------
+
+  function applyStaticText(t) {
+    var i;
+    var els = document.querySelectorAll('[data-i18n]');
+    for (i = 0; i < els.length; i++) {
+      var k = els[i].getAttribute('data-i18n');
+      if (typeof t[k] === 'string' && els[i].textContent !== t[k]) els[i].textContent = t[k];
+    }
+    els = document.querySelectorAll('[data-i18n-ph]');
+    for (i = 0; i < els.length; i++) {
+      var pk = els[i].getAttribute('data-i18n-ph');
+      if (typeof t[pk] === 'string') els[i].setAttribute('placeholder', t[pk]);
+    }
+  }
+
+  function renderCompose(t) {
+    var isSeq = state.mode === 'seq';
+    byId('tabSeq').classList.toggle('active', isSeq);
+    byId('tabExcuse').classList.toggle('active', !isSeq);
+    byId('seqControls').classList.toggle('hidden', !isSeq);
+    byId('excuseControls').classList.toggle('hidden', isSeq);
+    byId('toneWrap').classList.toggle('hidden', !isSeq);
+
+    var i;
+    var toneEls = document.querySelectorAll('#toneChips .chip');
+    for (i = 0; i < toneEls.length; i++) {
+      var tb = toneEls[i];
+      var tk = tb.getAttribute('data-tone');
+      tb.textContent = t.tones[tk];
+      var tOn = tk === state.tone;
+      tb.classList.toggle('active', tOn);
+      tb.setAttribute('aria-pressed', tOn ? 'true' : 'false');
+    }
+    var hintEl = byId('toneHint');
+    hintEl.textContent = isSeq ? (t.toneHints[state.tone] || '') : '';
+    hintEl.classList.toggle('hidden', !isSeq);
+
+    var stageEls = document.querySelectorAll('#stageChips .chip');
+    for (i = 0; i < stageEls.length; i++) {
+      var sb = stageEls[i];
+      var sk = sb.getAttribute('data-stage');
+      sb.textContent = t.stageNames[sk] || sb.textContent;
+      var sOn = sk === state.stage;
+      sb.classList.toggle('active', sOn);
+      sb.setAttribute('aria-pressed', sOn ? 'true' : 'false');
+    }
+    var exEls = document.querySelectorAll('#excuseChips .chip');
+    for (i = 0; i < exEls.length; i++) {
+      var eb = exEls[i];
+      var ek = eb.getAttribute('data-excuse');
+      eb.textContent = t.excuses[ek];
+      var eOn = ek === state.excuse;
+      eb.classList.toggle('active', eOn);
+      eb.setAttribute('aria-pressed', eOn ? 'true' : 'false');
+    }
+
+    var out = buildEmail();
+    var badge = byId('stageBadge');
+    badge.className = 'badge ' + out.badge[0];
+    badge.textContent = out.badge[1];
+    byId('outSubject').textContent = out.subject;
+    byId('outBody').textContent = out.body;
+
+    byId('gmailOpenBtn').setAttribute('href', gmailUrl(out.to, out.subject, out.body));
+    byId('mailOpenBtn').setAttribute('href', mailtoUrl(out.to, out.subject, out.body));
+  }
+
+  function renderComposeBar() {
+    var inv = state.selectedId ? getInvoice(state.selectedId) : null;
+    var statusEl = byId('composeStatus');
+    var btn = byId('composeBarBtn');
+    var hint = byId('composeDraftHint');
+    if (inv) {
+      statusEl.textContent = tr('composeEditing', { number: inv.number || '—', client: inv.client || '—' });
+      btn.textContent = tr('btnNewDraft');
+      btn.setAttribute('data-mode', 'deselect');
+      hint.classList.add('hidden');
+    } else {
+      statusEl.textContent = tr('composeDraft');
+      btn.textContent = tr('btnSaveToTracker');
+      btn.setAttribute('data-mode', 'save');
+      hint.classList.toggle('hidden', state.mode !== 'seq');
+    }
+  }
+
+  function render() {
+    var t = I18N[state.lang] || I18N.en;
+    document.documentElement.setAttribute('lang', state.lang === 'ko' ? 'ko' : 'en');
+    applyStaticText(t);
+    renderCompose(t);
+    renderBoard();
+    renderComposeBar();
+    applyFeedbackText();
+  }
+
+  // ---------- feedback ----------
+
+  function feedbackContext() {
+    var en = I18N.en;
+    var isSeq = state.mode === 'seq';
+    var lines = ['App: PoliteChase'];
+    lines.push('Tab: ' + (isSeq ? 'Follow-up Sequence' : 'Reply to Excuse'));
+    if (isSeq) {
+      lines.push('Stage: ' + (en.stageNames[state.stage] || state.stage));
+      lines.push('Tone: ' + (en.tones[state.tone] || state.tone));
+    } else {
+      lines.push('Excuse: ' + (en.excuses[state.excuse] || state.excuse));
+    }
+    lines.push('Time: ' + new Date().toISOString());
     return lines.join('\n');
   }
 
   function feedbackMessage() {
-    return document.getElementById('fbMessage').value.trim();
+    return byId('fbMessage').value.trim();
   }
 
   function buildFeedbackReport() {
-    const t = T;
-    const cat = state.fbCat || 'bug';
-    const catLabel = t.fbCats[cat];
-    const msg = feedbackMessage();
-    const email = document.getElementById('fbEmail').value.trim();
-    return `[Feedback · ${catLabel}]\n\n${msg || '(no message)'}\n\nReply email: ${email || '(not provided)'}\n\n--- Auto-included context (no invoice details) ---\n${feedbackContext()}`;
+    var t = I18N[state.lang] || I18N.en;
+    var cat = state.fbCat || 'bug';
+    var catLabel = t.fbCats[cat];
+    var msg = feedbackMessage();
+    var email = byId('fbEmail').value.trim();
+    return '[Feedback · ' + catLabel + ']\n\n' + (msg || '(no message)') + '\n\nReply email: ' + (email || '(not provided)') + '\n\n--- Auto-included context (no invoice details) ---\n' + feedbackContext();
   }
 
   function feedbackIssueUrl() {
-    const t = T;
-    const cat = state.fbCat || 'bug';
-    const catLabel = t.fbCats[cat];
-    const msg = feedbackMessage();
+    var t = I18N[state.lang] || I18N.en;
+    var cat = state.fbCat || 'bug';
+    var catLabel = t.fbCats[cat];
+    var msg = feedbackMessage();
     if (!msg) return ISSUE_BASE;
-    const firstLine = msg.split('\n')[0].trim();
-    const short = firstLine.length > 60 ? firstLine.slice(0, 57).trimEnd() + '…' : firstLine;
-    const title = `[Feedback] ${catLabel}${short ? ' — ' + short : ''}`;
-    const body = `${buildFeedbackReport()}\n\n---\nSent from the PoliteChase feedback widget`;
-    return `${ISSUE_BASE}?title=${encodeURIComponent(title)}&body=${encodeURIComponent(body)}`;
+    var firstLine = msg.split('\n')[0].trim();
+    var short = firstLine.length > 60 ? firstLine.slice(0, 57).trimEnd() + '…' : firstLine;
+    var title = '[Feedback] ' + catLabel + (short ? ' — ' + short : '');
+    var body = buildFeedbackReport() + '\n\n---\nSent from the PoliteChase feedback widget';
+    return ISSUE_BASE + '?title=' + encodeURIComponent(title) + '&body=' + encodeURIComponent(body);
   }
 
   function updateFeedback() {
-    const t = T;
-    document.getElementById('fbContext').textContent = `${t.fbContextLabel}\n${feedbackContext()}`;
-    document.getElementById('fbIssueLink').href = feedbackIssueUrl();
+    var t = I18N[state.lang] || I18N.en;
+    byId('fbContext').textContent = t.fbContextLabel + '\n' + feedbackContext();
+    byId('fbIssueLink').href = feedbackIssueUrl();
   }
 
   function setFbError(msg) {
-    document.getElementById('fbError').textContent = msg || '';
-    if (msg) document.getElementById('fbStatus').textContent = '';
+    byId('fbError').textContent = msg || '';
+    if (msg) byId('fbStatus').textContent = '';
   }
 
   function setFbStatus(msg) {
-    document.getElementById('fbStatus').textContent = msg || '';
-    if (msg) document.getElementById('fbError').textContent = '';
+    byId('fbStatus').textContent = msg || '';
+    if (msg) byId('fbError').textContent = '';
   }
 
   function applyFeedbackText() {
-    const t = T;
-    document.getElementById('fbTitle').textContent = t.fbTitle;
-    document.getElementById('fbIntro').textContent = t.fbIntro;
-    document.getElementById('fbClose').setAttribute('aria-label', t.fbClose);
-    document.getElementById('fbCatLabel').textContent = t.fbCatLabel;
-    document.querySelectorAll('#fbCats .chip').forEach(b => {
-      const on = b.dataset.cat === state.fbCat;
-      b.textContent = t.fbCats[b.dataset.cat];
-      b.classList.toggle('active', on);
-      b.setAttribute('aria-pressed', on ? 'true' : 'false');
-    });
-    document.getElementById('fbMsgLabel').textContent = t.fbMsgLabel;
-    document.getElementById('fbMessage').placeholder = t.fbMsgPlaceholder;
-    document.getElementById('fbEmailLabel').textContent = t.fbEmailLabel;
-    document.getElementById('fbEmail').placeholder = t.fbEmailPlaceholder;
-    document.getElementById('fbIssueLink').textContent = t.fbIssue;
-    document.getElementById('fbCopy').textContent = t.fbCopy;
-    document.getElementById('fbSend').textContent = t.fbSend;
-    document.getElementById('fbHint').textContent = t.fbIssueHint;
-    document.getElementById('fbSend').classList.toggle('hidden', !FEEDBACK_ENDPOINT);
+    var t = I18N[state.lang] || I18N.en;
+    byId('fbTitle').textContent = t.fbTitle;
+    byId('fbIntro').textContent = t.fbIntro;
+    byId('fbClose').setAttribute('aria-label', t.fbClose);
+    byId('fbCatLabel').textContent = t.fbCatLabel;
+    var catEls = document.querySelectorAll('#fbCats .chip');
+    for (var i = 0; i < catEls.length; i++) {
+      var c = catEls[i].getAttribute('data-cat');
+      catEls[i].textContent = t.fbCats[c];
+      var on = c === state.fbCat;
+      catEls[i].classList.toggle('active', on);
+      catEls[i].setAttribute('aria-pressed', on ? 'true' : 'false');
+    }
+    byId('fbMsgLabel').textContent = t.fbMsgLabel;
+    byId('fbMessage').placeholder = t.fbMsgPlaceholder;
+    byId('fbEmailLabel').textContent = t.fbEmailLabel;
+    byId('fbEmail').placeholder = t.fbEmailPlaceholder;
+    byId('fbIssueLink').textContent = t.fbIssue;
+    byId('fbCopy').textContent = t.fbCopy;
+    byId('fbSend').textContent = t.fbSend;
+    byId('fbHint').textContent = t.fbIssueHint;
+    byId('fbSend').classList.toggle('hidden', !FEEDBACK_ENDPOINT);
     updateFeedback();
   }
 
-  function render() {
-    const t = T;
-    document.getElementById('subtitle').textContent = t.subtitle;
-    document.getElementById('tabSeq').textContent = t.tabSeq;
-    document.getElementById('tabExcuse').textContent = t.tabExcuse;
-    document.getElementById('detailsTitle').textContent = t.detailsTitle;
-    document.getElementById('lblClient').textContent = t.lblClient;
-    document.getElementById('lblYou').textContent = t.lblYou;
-    document.getElementById('lblInv').textContent = t.lblInv;
-    document.getElementById('lblAmt').textContent = t.lblAmt;
-    document.getElementById('lblProj').textContent = t.lblProj;
-    document.getElementById('lblPay').textContent = t.lblPay;
-    document.getElementById('lblTone').textContent = t.lblTone;
-    document.getElementById('seqTitle').textContent = t.seqTitle;
-    document.getElementById('excuseTitle').textContent = t.excuseTitle;
-    document.getElementById('lblSubject').textContent = t.lblSubject;
-    document.getElementById('lblBody').textContent = t.lblBody;
-    document.getElementById('copySubBtn').textContent = t.copySub;
-    document.getElementById('copyAllBtn').textContent = t.copyAll;
-    document.getElementById('disclaimer').textContent = t.disclaimer;
-    document.getElementById('feedbackBtn').textContent = t.feedback;
-
-    document.querySelectorAll('#toneChips .chip').forEach(b => {
-      b.textContent = t.tones[b.dataset.tone];
-      b.classList.toggle('active', b.dataset.tone === state.tone);
-    });
-    document.querySelectorAll('#stageChips .chip').forEach(b => {
-      b.textContent = t.stageNames[b.dataset.stage] || b.textContent;
-      b.classList.toggle('active', b.dataset.stage === state.stage);
-    });
-    document.querySelectorAll('#excuseChips .chip').forEach(b => {
-      b.textContent = t.excuses[b.dataset.excuse];
-      b.classList.toggle('active', b.dataset.excuse === state.excuse);
-    });
-
-    const isSeq = state.mode === 'seq';
-    document.getElementById('tabSeq').classList.toggle('active', isSeq);
-    document.getElementById('tabExcuse').classList.toggle('active', !isSeq);
-    document.getElementById('seqControls').classList.toggle('hidden', !isSeq);
-    document.getElementById('excuseControls').classList.toggle('hidden', isSeq);
-    document.getElementById('toneWrap').classList.toggle('hidden', !isSeq);
-
-    const out = buildEmail();
-    const badge = document.getElementById('stageBadge');
-    badge.className = 'badge ' + out.badge[0];
-    badge.textContent = out.badge[1];
-    document.getElementById('outSubject').textContent = out.subject;
-    document.getElementById('outBody').textContent = out.body;
-
-    applyFeedbackText();
-  }
-
-  function copyText(text, btn, defaultLabel, targetElId) {
-    const okLabel = 'Selected — copy!';
-    const target = document.getElementById(targetElId);
+  function copyText(text, btn, defaultKey, targetElId) {
+    var t = I18N[state.lang] || I18N.en;
+    var target = targetElId ? byId(targetElId) : null;
     if (target) {
-      const range = document.createRange();
-      range.selectNodeContents(target);
-      const sel = window.getSelection();
-      sel.removeAllRanges();
-      sel.addRange(range);
+      try {
+        var range = document.createRange();
+        range.selectNodeContents(target);
+        var sel = window.getSelection();
+        sel.removeAllRanges();
+        sel.addRange(range);
+      } catch (e) {}
     }
-    const ta = document.createElement('textarea');
+    var ta = document.createElement('textarea');
     ta.value = text;
     ta.style.position = 'fixed';
+    ta.style.top = '0';
     ta.style.opacity = '0';
     document.body.appendChild(ta);
     ta.select();
-    let ok = false;
+    var ok = false;
     try { ok = document.execCommand('copy'); } catch (e) {}
     document.body.removeChild(ta);
-    btn.textContent = ok ? T.copied : okLabel;
-    setTimeout(() => { btn.textContent = T[defaultLabel]; }, 1600);
+    btn.textContent = ok ? t.copied : t.copyFallback;
+    setTimeout(function () { btn.textContent = t[defaultKey] || btn.textContent; }, 1600);
   }
 
-  FIELDS.forEach(id => {
-    document.getElementById(id).addEventListener('input', e => {
-      localStorage.setItem(KEY_PREFIX + id, e.target.value);
-      render();
+  // ---------- pro teaser ----------
+
+  function proInterestNote() {
+    return 'I would pay $14/mo for PoliteChase Pro (Auto-Send from Gmail & Payment Tracking).\n\n---\nApp: PoliteChase\nFeature: Pro early access\nTime: ' + new Date().toISOString();
+  }
+
+  function proIssueUrl() {
+    var title = '[Pro interest] Auto-Send from Gmail & Payment Tracking ($14/mo)';
+    return ISSUE_BASE + '?title=' + encodeURIComponent(title) + '&body=' + encodeURIComponent(proInterestNote());
+  }
+
+  // ---------- events ----------
+
+  document.getElementById('toneChips').addEventListener('click', function (e) {
+    var btn = e.target.closest('.chip');
+    if (!btn) return;
+    state.tone = btn.getAttribute('data-tone');
+    try { localStorage.setItem(SET_PREFIX + 'tone', state.tone); } catch (err) {}
+    render();
+  });
+
+  document.getElementById('stageChips').addEventListener('click', function (e) {
+    var btn = e.target.closest('.chip');
+    if (!btn) return;
+    state.stage = btn.getAttribute('data-stage');
+    try { localStorage.setItem(SET_PREFIX + 'stage', state.stage); } catch (err) {}
+    render();
+  });
+
+  document.getElementById('excuseChips').addEventListener('click', function (e) {
+    var btn = e.target.closest('.chip');
+    if (!btn) return;
+    state.excuse = btn.getAttribute('data-excuse');
+    try { localStorage.setItem(SET_PREFIX + 'excuse', state.excuse); } catch (err) {}
+    render();
+  });
+
+  byId('tabSeq').addEventListener('click', function () {
+    state.mode = 'seq';
+    try { sessionStorage.setItem('pc2_mode', 'seq'); } catch (err) {}
+    render();
+  });
+  byId('tabExcuse').addEventListener('click', function () {
+    state.mode = 'excuse';
+    try { sessionStorage.setItem('pc2_mode', 'excuse'); } catch (err) {}
+    render();
+  });
+
+  DRAFT_FIELDS.forEach(function (f) {
+    var el = byId(f);
+    el.addEventListener('input', function () { onFieldChanged(f, el.value); });
+  });
+  byId('yourName').addEventListener('input', function (e) {
+    state.you = e.target.value;
+    try { localStorage.setItem(SET_PREFIX + 'you', state.you); } catch (err) {}
+    render();
+  });
+
+  ['gmailOpenBtn', 'mailOpenBtn'].forEach(function (id) {
+    byId(id).addEventListener('click', function () {
+      if (!state.selectedId) return;
+      var invId = state.selectedId;
+      var stg = state.stage;
+      setTimeout(function () { recordSend(invId, stg); }, 0);
     });
   });
 
-  document.getElementById('toneChips').addEventListener('click', e => {
-    const btn = e.target.closest('.chip');
-    if (!btn) return;
-    state.tone = btn.dataset.tone;
-    localStorage.setItem(KEY_PREFIX + 'tone', state.tone);
+  byId('copySubBtn').addEventListener('click', function (e) {
+    copyText(byId('outSubject').textContent, e.currentTarget, 'copySub', 'outSubject');
+  });
+  byId('copyAllBtn').addEventListener('click', function (e) {
+    var sub = byId('outSubject').textContent;
+    var body = byId('outBody').textContent;
+    copyText('Subject: ' + sub + '\n\n' + body, e.currentTarget, 'copyAll', 'outBody');
+  });
+
+  byId('composeIcsBtn').addEventListener('click', function () {
+    var data = inputsData();
+    if (!isValidDateStr(data.dueDate)) { setMsg('composeMsg', tr('msgIcsNeedDue'), true); return; }
+    var entry = {
+      id: state.selectedId || 'draft',
+      client: data.clientName,
+      number: data.invoiceNo,
+      amount: data.amount,
+      due: data.dueDate,
+      link: safeUrl(data.payLink),
+      email: cleanEmail(data.clientEmail),
+      project: data.project
+    };
+    var res = buildICS([entry]);
+    if (res.count === 0) { setMsg('composeMsg', tr('msgIcsPast'), true); return; }
+    downloadFile('politechase-' + safeFilePart(data.invoiceNo) + '-reminders.ics', res.text, 'text/calendar;charset=utf-8');
+    setMsg('composeMsg', tr('msgIcsDone', { n: res.count }));
+  });
+
+  byId('composeBarBtn').addEventListener('click', function (e) {
+    var mode = e.currentTarget.getAttribute('data-mode');
+    if (mode === 'deselect') deselect();
+    else openInvoiceModal('add');
+  });
+
+  byId('addInvoiceBtn').addEventListener('click', function () { openInvoiceModal('add'); });
+  byId('invClose').addEventListener('click', function () { hideModal('invoiceModal'); });
+  byId('invCancel').addEventListener('click', function () { hideModal('invoiceModal'); });
+  byId('invSave').addEventListener('click', saveInvoiceModal);
+
+  byId('loadSamplesBtn').addEventListener('click', function () {
+    var samples = sampleInvoices();
+    var added = 0;
+    samples.forEach(function (s) {
+      if (!getInvoice(s.id)) { saveInvoice(normalizeInvoice(s, s.id)); added++; }
+    });
+    setMsg('boardMsg', added ? tr('msgSamplesLoaded', { n: added }) : tr('msgSamplesAlready'));
     render();
   });
 
-  document.getElementById('stageChips').addEventListener('click', e => {
-    const btn = e.target.closest('.chip');
-    if (!btn) return;
-    state.stage = btn.dataset.stage;
-    localStorage.setItem(KEY_PREFIX + 'stage', state.stage);
-    render();
+  byId('backupBtn').addEventListener('click', function () {
+    var list = loadInvoices();
+    var payload = {
+      app: 'PoliteChase',
+      version: 2,
+      exportedAt: new Date().toISOString(),
+      settings: { you: state.you, tone: state.tone },
+      invoices: list
+    };
+    downloadFile('politechase-backup-' + todayIso() + '.json', JSON.stringify(payload, null, 2), 'application/json');
+    setMsg('boardMsg', tr('msgBackupDone'));
   });
 
-  document.getElementById('excuseChips').addEventListener('click', e => {
-    const btn = e.target.closest('.chip');
-    if (!btn) return;
-    state.excuse = btn.dataset.excuse;
-    localStorage.setItem(KEY_PREFIX + 'excuse', state.excuse);
-    render();
+  byId('restoreBtn').addEventListener('click', function () { byId('restoreFile').click(); });
+
+  byId('restoreFile').addEventListener('change', function (e) {
+    var input = e.target;
+    var file = input.files && input.files[0];
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function () {
+      try {
+        var parsed = JSON.parse(String(reader.result || ''));
+        var rawList = null;
+        if (Object.prototype.toString.call(parsed) === '[object Array]') rawList = parsed;
+        else if (parsed && Object.prototype.toString.call(parsed.invoices) === '[object Array]') rawList = parsed.invoices;
+        if (!rawList) { setMsg('boardMsg', tr('msgRestoreBad'), true); render(); return; }
+        var existing = loadInvoices().length;
+        var restored = 0, skipped = 0, added = 0;
+        rawList.slice(0, MAX_INVOICES).forEach(function (raw) {
+          if (!raw || typeof raw !== 'object') { skipped++; return; }
+          var inv = normalizeInvoice(raw, '');
+          if (!inv.due || !inv.client || !inv.number) { skipped++; return; }
+          var existed = !!getInvoice(inv.id);
+          if (!existed && existing + added >= MAX_INVOICES) { skipped++; return; }
+          if (!existed) added++;
+          saveInvoice(inv);
+          restored++;
+        });
+        if (parsed && parsed.settings && typeof parsed.settings.you === 'string' && parsed.settings.you.trim()) {
+          state.you = parsed.settings.you.trim().slice(0, 80);
+          try { localStorage.setItem(SET_PREFIX + 'you', state.you); } catch (err) {}
+          byId('yourName').value = state.you;
+        }
+        if (restored === 0 && skipped === 0) setMsg('boardMsg', tr('msgRestoreEmpty'), true);
+        else if (restored > 0 && skipped > 0) setMsg('boardMsg', tr('msgRestorePartial', { n: restored, m: skipped }));
+        else if (restored > 0) setMsg('boardMsg', tr('msgRestoreDone', { n: restored }));
+        else setMsg('boardMsg', tr('msgRestoreBad'), true);
+        render();
+      } catch (err) {
+        setMsg('boardMsg', tr('msgRestoreBad'), true);
+        render();
+      } finally {
+        try { input.value = ''; } catch (err2) {}
+      }
+    };
+    reader.onerror = function () {
+      setMsg('boardMsg', tr('msgRestoreBad'), true);
+      try { input.value = ''; } catch (err2) {}
+    };
+    reader.readAsText(file);
   });
 
-  document.getElementById('tabSeq').addEventListener('click', () => {
-    state.mode = 'seq';
-    sessionStorage.setItem('pc_mode', 'seq');
-    render();
-  });
-  document.getElementById('tabExcuse').addEventListener('click', () => {
-    state.mode = 'excuse';
-    sessionStorage.setItem('pc_mode', 'excuse');
-    render();
+  byId('allIcsBtn').addEventListener('click', function () {
+    var list = loadInvoices().filter(function (inv) { return inv.status !== 'paid' && inv.due; });
+    if (!list.length) { setMsg('boardMsg', tr('msgIcsNone'), true); return; }
+    var res = buildICS(list);
+    if (res.count === 0) { setMsg('boardMsg', tr('msgIcsNone'), true); return; }
+    downloadFile('politechase-reminders-' + todayIso() + '.ics', res.text, 'text/calendar;charset=utf-8');
+    setMsg('boardMsg', tr('msgIcsDone', { n: res.count }));
   });
 
-  document.getElementById('copySubBtn').addEventListener('click', e => {
-    copyText(document.getElementById('outSubject').textContent, e.currentTarget, 'copySub', 'outSubject');
-  });
-  document.getElementById('copyAllBtn').addEventListener('click', e => {
-    const sub = document.getElementById('outSubject').textContent;
-    const body = document.getElementById('outBody').textContent;
-    copyText(`Subject: ${sub}\n\n${body}`, e.currentTarget, 'copyAll', 'outBody');
+  byId('boardList').addEventListener('click', function (e) {
+    var actEl = e.target.closest('[data-act]');
+    if (!actEl) return;
+    var card = e.target.closest('.inv-card');
+    if (!card) return;
+    var id = card.getAttribute('data-id');
+    var act = actEl.getAttribute('data-act');
+    if (act === 'select') { selectInvoice(id); return; }
+    if (act === 'status') { setStatus(id, actEl.getAttribute('data-status')); return; }
+    if (act === 'gmail' || act === 'mailto') {
+      var stg = actEl.getAttribute('data-stage') || 'd+1';
+      setTimeout(function () { recordSend(id, stg); }, 0);
+      return;
+    }
+    if (act === 'ics') { e.preventDefault(); downloadIcsForInvoice(id); return; }
+    if (act === 'edit') { e.preventDefault(); openInvoiceModal('edit', id); return; }
+    if (act === 'delete') { e.preventDefault(); handleDelete(id, actEl); return; }
   });
 
-  // ---- Feedback modal ----
-  let lastFocus = null;
-
-  function openFeedback() {
-    const modal = document.getElementById('feedbackModal');
+  byId('feedbackBtn').addEventListener('click', function () {
     applyFeedbackText();
     setFbError('');
     setFbStatus('');
-    modal.classList.remove('hidden');
-    document.documentElement.style.overflow = 'hidden';
-    lastFocus = document.activeElement;
-    document.getElementById('fbMessage').focus();
-  }
-
-  function closeFeedback() {
-    document.getElementById('feedbackModal').classList.add('hidden');
-    document.documentElement.style.overflow = '';
-    if (lastFocus && typeof lastFocus.focus === 'function') lastFocus.focus();
-  }
-
-  document.getElementById('feedbackBtn').addEventListener('click', openFeedback);
-  document.getElementById('fbClose').addEventListener('click', closeFeedback);
-  document.getElementById('feedbackModal').addEventListener('click', e => {
-    if (e.target === e.currentTarget) closeFeedback();
+    showModal('feedbackModal');
+    try { byId('fbMessage').focus(); } catch (e) {}
   });
+  byId('fbClose').addEventListener('click', function () { hideModal('feedbackModal'); });
 
-  document.addEventListener('keydown', e => {
-    const modal = document.getElementById('feedbackModal');
-    if (modal.classList.contains('hidden')) return;
-    if (e.key === 'Escape') { closeFeedback(); return; }
-    if (e.key === 'Tab') {
-      const focusables = Array.prototype.slice.call(
-        modal.querySelectorAll('button, a[href], textarea, input')
-      ).filter(el => !el.classList.contains('hidden') && !el.disabled);
-      if (!focusables.length) return;
-      const first = focusables[0];
-      const last = focusables[focusables.length - 1];
-      if (e.shiftKey && document.activeElement === first) {
-        e.preventDefault();
-        last.focus();
-      } else if (!e.shiftKey && document.activeElement === last) {
-        e.preventDefault();
-        first.focus();
-      }
-    }
-  });
-
-  document.getElementById('fbCats').addEventListener('click', e => {
-    const btn = e.target.closest('.chip');
+  byId('fbCats').addEventListener('click', function (e) {
+    var btn = e.target.closest('.chip');
     if (!btn) return;
-    state.fbCat = btn.dataset.cat;
+    state.fbCat = btn.getAttribute('data-cat');
     applyFeedbackText();
     setFbError('');
   });
 
-  document.getElementById('fbMessage').addEventListener('input', () => {
+  byId('fbMessage').addEventListener('input', function () {
+    updateFeedback();
+    setFbError('');
+  });
+  byId('fbEmail').addEventListener('input', function () {
     updateFeedback();
     setFbError('');
   });
 
-  document.getElementById('fbEmail').addEventListener('input', () => {
-    updateFeedback();
-    setFbError('');
-  });
-
-  document.getElementById('fbIssueLink').addEventListener('click', e => {
+  byId('fbIssueLink').addEventListener('click', function (e) {
     if (!feedbackMessage()) {
       e.preventDefault();
-      setFbError(T.fbNeedMsg);
-      document.getElementById('fbMessage').focus();
+      setFbError(tr('fbNeedMsg'));
+      try { byId('fbMessage').focus(); } catch (err) {}
       return;
     }
     updateFeedback();
   });
 
-  document.getElementById('fbCopy').addEventListener('click', e => {
-    const t = T;
+  byId('fbCopy').addEventListener('click', function (e) {
     if (!feedbackMessage()) {
-      setFbError(t.fbNeedMsg);
-      document.getElementById('fbMessage').focus();
+      setFbError(tr('fbNeedMsg'));
+      try { byId('fbMessage').focus(); } catch (err) {}
       return;
     }
     setFbError('');
     copyText(buildFeedbackReport(), e.currentTarget, 'fbCopy', null);
   });
 
-  document.getElementById('fbSend').addEventListener('click', async () => {
-    const t = T;
+  byId('fbSend').addEventListener('click', async function () {
     if (!FEEDBACK_ENDPOINT) return;
     if (!feedbackMessage()) {
-      setFbError(t.fbNeedMsg);
-      document.getElementById('fbMessage').focus();
+      setFbError(tr('fbNeedMsg'));
+      try { byId('fbMessage').focus(); } catch (err) {}
       return;
     }
-    const btn = document.getElementById('fbSend');
+    var btn = byId('fbSend');
     btn.disabled = true;
     setFbError('');
     try {
-      const res = await fetch(FEEDBACK_ENDPOINT, {
+      var res = await fetch(FEEDBACK_ENDPOINT, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
         body: JSON.stringify({
           category: state.fbCat,
           message: feedbackMessage(),
-          email: document.getElementById('fbEmail').value.trim() || null,
+          email: byId('fbEmail').value.trim() || null,
           context: feedbackContext(),
           page: 'PoliteChase',
           url: location.href
         })
       });
       if (!res.ok) throw new Error('HTTP ' + res.status);
-      document.getElementById('fbMessage').value = '';
+      byId('fbMessage').value = '';
       updateFeedback();
-      setFbStatus(t.fbSent);
+      setFbStatus(tr('fbSent'));
     } catch (err) {
-      setFbError(t.fbSendFail);
+      setFbError(tr('fbSendFail'));
     } finally {
       btn.disabled = false;
     }
   });
 
-  render();
+  byId('proBtn').addEventListener('click', function () {
+    byId('proIssueLink').href = proIssueUrl();
+    byId('proStatus').textContent = '';
+    showModal('proModal');
+  });
+  byId('proClose').addEventListener('click', function () { hideModal('proModal'); });
+  byId('proCopy').addEventListener('click', function (e) {
+    copyText(proInterestNote(), e.currentTarget, 'proCopy', null);
+  });
+
+
+
+  // ---------- init ----------
+
+  function init() {
+    if (STAGES.indexOf(state.stage) === -1) state.stage = 'd+1';
+    if (TONES.indexOf(state.tone) === -1) state.tone = 'friendly';
+    if (EXCUSES.indexOf(state.excuse) === -1) state.excuse = 'tight';
+    if (state.mode !== 'seq' && state.mode !== 'excuse') state.mode = 'seq';
+    if (state.lang !== 'en' && state.lang !== 'ko') state.lang = 'en';
+
+    byId('yourName').value = state.you;
+
+    var sel = state.selectedId ? getInvoice(state.selectedId) : null;
+    if (sel) {
+      fillInputsFromInvoice(sel);
+      state.stage = recommendedStage(sel, stageStatus(sel));
+    } else {
+      state.selectedId = '';
+      try { localStorage.removeItem(SET_PREFIX + 'selected'); } catch (e) {}
+      fillInputsDraft();
+    }
+
+
+
+    render();
+  }
+
+  init();
 })();
 </script>
 </body>
