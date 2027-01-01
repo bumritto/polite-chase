@@ -1095,6 +1095,7 @@
       msgIcsNeedDue: 'Add a due date first.',
       msgIcsPast: 'All reminders for this invoice are already in the past.',
       msgDeleted: 'Invoice deleted.',
+      msgMailCopied: 'Opening your mail app — if nothing happens, the full email (to, subject, body) has been copied to your clipboard.',
       statusPending: 'Pending',
       statusSent: 'Sent',
       statusPaid: 'Paid',
@@ -2532,6 +2533,29 @@
     setTimeout(function () { btn.textContent = t[defaultKey] || btn.textContent; }, 1600);
   }
 
+  function fullEmailText(to, subject, body) {
+    var lines = [];
+    if (to) lines.push('To: ' + to);
+    lines.push('Subject: ' + subject);
+    return lines.join('\n') + '\n\n' + body;
+  }
+
+  function copySilent(text) {
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.top = '0';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      var ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(ta);
+      return ok;
+    } catch (e) { return false; }
+  }
+
   // ---------- pro teaser ----------
 
   function proInterestNote() {
@@ -2592,6 +2616,12 @@
 
   ['gmailOpenBtn', 'mailOpenBtn'].forEach(function (id) {
     byId(id).addEventListener('click', function () {
+      if (id === 'mailOpenBtn') {
+        // Some in-app screens cannot open mailto: links; leave the full email on the clipboard as a fallback.
+        var out = buildEmail();
+        copySilent(fullEmailText(out.to, out.subject, out.body));
+        setMsg('composeMsg', tr('msgMailCopied'));
+      }
       if (!state.selectedId) return;
       var invId = state.selectedId;
       var stg = state.stage;
@@ -2731,6 +2761,14 @@
     if (act === 'status') { setStatus(id, actEl.getAttribute('data-status')); return; }
     if (act === 'gmail' || act === 'mailto') {
       var stg = actEl.getAttribute('data-stage') || 'd+1';
+      if (act === 'mailto') {
+        var ci = getInvoice(id);
+        if (ci) {
+          var co = buildEmailFrom(dataFromInvoice(ci), stg, state.tone, 'seq', 'tight', state.lang);
+          copySilent(fullEmailText(co.to, co.subject, co.body));
+          setMsg('boardMsg', tr('msgMailCopied'));
+        }
+      }
       setTimeout(function () { recordSend(id, stg); }, 0);
       return;
     }
